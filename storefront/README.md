@@ -4,3 +4,6 @@ A vitrine estática utiliza HTML/CSS, JavaScript e Three.js empacotado pelo Bun.
 - O editor local é apenas um protótipo no navegador, sem autenticação, sincronização, pagamento ou armazenamento de credenciais.
 - Produtos e simulação 3D são ilustrativos. Preços não confirmados ficam sob consulta. O formulário abre uma solicitação no WhatsApp.
 - Build e publicação: workflow hero-background.yml. Smoke tests: storefront/smoke.mjs e storefront/browser-smoke.mjs.
+
+## Fundo cinematográfico (V5)
+Vídeo ilustrativo: Wedding rings in the dark, Khursandchik Yuldashov, Pexels: https://www.pexels.com/video/wedding-rings-in-the-dark-9206885/ . Licença: https://www.pexels.com/license/ . O build baixa o clipe e produz MP4 silenciosos para desktop e mobile. A vitrine utiliza parallax e movimento fotográfico; o modelo Three.js permanece no código, porém não é carregado nesta versão. Se reprodução estiver indisponível, permanece a foto local.

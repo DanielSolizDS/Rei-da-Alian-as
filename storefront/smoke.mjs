@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 const html=readFileSync('preview-dist/index.html','utf8');
 const css=readFileSync('preview-dist/styles.css','utf8');
 const js=readFileSync('preview-dist/main.js','utf8');
-assert.match(html,/id="ring-host"/);
+assert.match(html,/id="hero-film"/);
 assert.equal((html.match(/class="product" data-category=/g)||[]).length,4);
 for(const id of ['quote','motion-toggle','product-track','studio','personalizar'])assert.ok(html.includes('id="'+id+'"'),id);
 assert.match(css,/prefers-reduced-motion/);

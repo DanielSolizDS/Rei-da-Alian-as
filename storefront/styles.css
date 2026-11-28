@@ -140,3 +140,28 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
  .mobile-art{height:clamp(150px,25svh,215px)}
  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
 }
+
+/* Film edition */
+.story{width:100%;max-width:100%}
+.story-content,.hero-main,.head,.nav{min-width:0}
+.hero-main{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(20px,3.5vw,58px)}
+.film-layer{position:absolute;inset:-4%;overflow:hidden;opacity:0;transition:opacity .65s;transform:translate3d(var(--photo-x,0px),var(--photo-y,0px),0) scale(var(--photo-zoom,1.04));will-change:transform}
+.film-layer video{display:block;width:100%;height:100%;object-fit:cover;object-position:center 55%;filter:saturate(.9) brightness(.9)}
+.film-ready .film-layer{opacity:1}.film-ready .photo-layer{opacity:0}
+.visual-shade{background:linear-gradient(90deg,#080808ed 0%,#080808c4 27%,#08080838 58%,#08080857 100%),linear-gradient(0deg,#080808e8,transparent 29%,transparent 78%,#08080844)}
+.story .spot{background:#121214ed;min-width:0}
+.hero-copy h1{font-size:clamp(37px,3.45vw,65px)}
+.story .spotbody{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.story .spotbody img{min-width:0}.story .spot h3{overflow-wrap:break-word}
+.story .gold-trace{opacity:.14}.story .mote{opacity:.4}
+@media(max-width:999px){
+ .hero-main{grid-template-columns:minmax(0,1fr)}
+ .visual-sticky{min-height:450px}
+ .film-layer{inset:0}
+ .film-layer video{object-position:50% 55%}
+ .visual-shade{background:linear-gradient(180deg,#080808e0 0%,#080808b0 21%,#08080828 44%,#08080835 65%,#080808de 92%)}
+ .hero-copy h1{font-size:clamp(32px,7.2vw,52px)}
+ .mobile-art{height:clamp(190px,30svh,270px)}
+}
+@media(max-width:680px){.story .spotbody{grid-template-columns:90px minmax(0,1fr)}.story .spotfoot{flex-wrap:wrap}.hero-copy h1{font-size:clamp(30px,8vw,43px)}.hero-copy .btn{min-width:0}.head .brand{min-width:0}.head .actions{flex-shrink:0}}
+@media(prefers-reduced-motion:reduce){.film-layer{display:none!important}.photo-layer{opacity:1!important;transform:none!important}}
