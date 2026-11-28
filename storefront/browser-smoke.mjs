@@ -11,6 +11,7 @@ try{
    await page.waitForFunction(()=>{const v=document.querySelector('#hero-film');return v.readyState>=2&&!v.paused&&v.currentTime>0.05},null,{timeout:30000});
   }catch(e){console.error('Diagnóstico vídeo',width,await page.locator('#hero-film').evaluate(v=>({ready:v.readyState,paused:v.paused,network:v.networkState,src:v.currentSrc,error:v.error?.message,webm:v.canPlayType('video/webm; codecs="vp9"'),mp4:v.canPlayType('video/mp4'),hidden:document.hidden,storyHidden:document.querySelector('.story').hidden,sourceCount:v.querySelectorAll('source').length})),errors);throw e}
   assert.deepEqual(errors,[],'JS startup '+width);
+  assert.match(await page.locator('#hero-film').evaluate(v=>v.currentSrc),/eternidade/,'new hero asset '+width);
   console.log('Vídeo reproduzindo em',width);
   assert.equal(await page.locator('.route-view:visible').count(),1);
   assert.ok(await page.locator('[data-view=inicio]').isVisible());

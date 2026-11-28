@@ -34,15 +34,16 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg
           mkdir -p preview-dist/assets/video
-          curl --fail --location --retry 2 --max-time 60 'https://videos.pexels.com/video-files/9206885/9206885-hd_1920_1080_25fps.mp4' -o /tmp/rda-film.mp4
-          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=1600:-2,fps=24' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart preview-dist/assets/video/alliances.mp4
-          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=960:-2,fps=24' -c:v libx264 -preset fast -crf 27 -pix_fmt yuv420p -movflags +faststart preview-dist/assets/video/alliances-mobile.mp4
-          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=1280:-2,fps=24' -c:v libvpx-vp9 -deadline realtime -cpu-used 5 -b:v 0 -crf 32 preview-dist/assets/video/alliances.webm
-          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=720:-2,fps=24' -c:v libvpx-vp9 -deadline realtime -cpu-used 5 -b:v 0 -crf 35 preview-dist/assets/video/alliances-mobile.webm
-          test -s preview-dist/assets/video/alliances.webm
-          test -s preview-dist/assets/video/alliances-mobile.webm
-          test -s preview-dist/assets/video/alliances.mp4
-          test -s preview-dist/assets/video/alliances-mobile.mp4
+          # Render a seamless eight-second camera move from the existing ring photograph.
+          ffmpeg -hide_banner -loglevel error -y -i assets/images/hero_gold_rings_1795820759899.jpg -vf "scale=2400:-2,zoompan=z='1.025+0.045*(1-cos(2*PI*on/192))/2':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=192:s=1440x810:fps=24,eq=contrast=1.04:saturation=0.92" -frames:v 192 -an -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -movflags +faststart /tmp/rda-film.mp4
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=1440:-2,fps=24' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart preview-dist/assets/video/eternidade.mp4
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=960:-2,fps=24' -c:v libx264 -preset fast -crf 27 -pix_fmt yuv420p -movflags +faststart preview-dist/assets/video/eternidade-mobile.mp4
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=1280:-2,fps=24' -c:v libvpx-vp9 -deadline realtime -cpu-used 5 -b:v 0 -crf 32 preview-dist/assets/video/eternidade.webm
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=720:-2,fps=24' -c:v libvpx-vp9 -deadline realtime -cpu-used 5 -b:v 0 -crf 35 preview-dist/assets/video/eternidade-mobile.webm
+          test -s preview-dist/assets/video/eternidade.webm
+          test -s preview-dist/assets/video/eternidade-mobile.webm
+          test -s preview-dist/assets/video/eternidade.mp4
+          test -s preview-dist/assets/video/eternidade-mobile.mp4
       - name: Testar desktop e mobile no Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/rda-browser" --no-audit --no-fund playwright@1.56.1

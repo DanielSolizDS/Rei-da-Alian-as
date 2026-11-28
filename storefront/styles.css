@@ -215,3 +215,32 @@ body.menu-open{overflow:hidden}
 
 /* Prevent nested panels and media from expanding the viewport. */
 .route-view,.hero-main,.story-content,.spotbody,.spotfoot{min-width:0}.story .spotfoot{flex-wrap:wrap}.hero-copy,.story .spot{max-width:100%}.hero-copy h1{overflow-wrap:break-word}
+
+/* Eternidade — fundo fotográfico, dourado natural e luz editorial. */
+.story{background:#090807}
+.visual-sticky{background:radial-gradient(ellipse at 65% 44%,#34271a 0%,#14100c 48%,#080808 90%)}
+.photo-layer,.film-layer{inset:-2%;transform:translate3d(var(--photo-x,0px),var(--photo-y,0px),0) scale(var(--photo-zoom,1.02));transform-origin:58% 52%}
+.photo-layer img,.film-layer video{object-fit:cover;object-position:57% 52%;filter:brightness(.86) saturate(.91)}
+.film-ready .photo-layer{opacity:0}
+.visual-shade{background:linear-gradient(90deg,#080808f5 0%,#080808d9 19%,#08080880 36%,#08080816 57%,#08080833 78%,#0808088c 100%),linear-gradient(0deg,#080808f5 0%,#08080870 18%,transparent 40%,transparent 80%,#08080850 100%)}
+.ambient-light{opacity:.4}
+.story .gold-trace{opacity:.09}
+.story .mote{opacity:.35;width:2px;height:2px}
+.story .spot{background:linear-gradient(145deg,#171513f5,#101011ed);border-color:#bc99604d}
+.hero-copy h1{text-shadow:0 2px 20px #000d}
+.story .cat{background:#141210e8}
+@media(min-width:1000px){
+ .hero-main{gap:clamp(24px,4.6vw,74px)}
+ .hero-copy h1{font-size:clamp(38px,3.5vw,64px)}
+}
+@media(max-width:999px){
+ .visual-sticky{background:linear-gradient(180deg,#0b0908,#18110b 44%,#090808 79%)}
+ .story .mobile-art{height:clamp(210px,32svh,300px)}
+ .photo-layer,.film-layer{inset:auto -4%;top:var(--art-top,240px);height:var(--art-height,250px);transform-origin:50% 50%;mask-image:linear-gradient(180deg,transparent 0%,black 14%,black 84%,transparent 100%)}
+ .photo-layer img,.film-layer video{object-position:50% 54%;filter:brightness(.94) saturate(.95)}
+ .visual-shade{background:linear-gradient(180deg,#08080819,transparent 35%,transparent 70%,#08080855)}
+ .story .gold-trace{opacity:.06}
+ .hero-copy .ctas{margin-top:7px}
+}
+@media(max-width:680px){.story .mobile-art{height:clamp(200px,30svh,270px)}.story .spot{background:#141210f5}}
+@media(prefers-reduced-motion:reduce){.photo-layer,.film-layer{transform:none!important}.story .motes{display:none}}

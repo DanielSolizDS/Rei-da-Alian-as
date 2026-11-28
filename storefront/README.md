@@ -10,3 +10,6 @@ Vídeo ilustrativo: Wedding rings in the dark, Khursandchik Yuldashov, Pexels: h
 
 ## Publicação ativa
 Apenas `.github/workflows/hero-background.yml` publica a vitrine. Workflows históricos foram preservados em `docs/workflows-archive/`, fora do diretório executável. O React original continua em desenvolvimento e não foi declarado aprovado. O vídeo é disponibilizado em WebM (VP9) e MP4 (H.264), com variantes para celular. O teste no navegador exige reprodução efetiva e valida navegação, filtros, editor local e responsividade antes de publicar.
+
+## Fundo Eternidade (V9)
+O fundo usa a fotografia ilustrativa de duas alianças já presente no repositório. O workflow renderiza um movimento de câmera cíclico de oito segundos (MP4/WebM), sem baixar vídeo externo. O parallax é aplicado pela rotina existente e a composição vertical é alinhada à área de respiro do hero. Não é um modelo 3D nem uma filmagem das peças reais da loja.
