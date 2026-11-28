@@ -31,7 +31,7 @@ function catalogMotion(){
 }
 function render(now){
  frame=0;if(document.hidden)return;
- const dt=last?Math.min(50,now-last):16;last=now;
+ const dt=last?Math.min(120,now-last):16;last=now;
  const active=enabled(),strength=active?number(config.intensity,.35,1.5,1):0;
  if(active&&visible)time+=dt*.001*number(config.speed,.4,1.5,1);
  if(!story.hidden&&(visible||storyDirty)){
@@ -50,7 +50,7 @@ function render(now){
   const words=progress<.33?'Dois caminhos, uma história.':progress<.67?'Cada detalhe tem significado.':'Juntos, para sempre.';
   if(caption.textContent!==words)caption.textContent=words;
   motes.forEach((d,i)=>{d.hidden=!active;d.style.transform='translate3d('+(fx*(i%4+1)*8+mx*12)+'px,'+(fy*(i%5+1)*9-progress*30)+'px,0)';d.style.opacity=String(.28+(Math.sin(time*.9+i)+1)*.21)});
-  if(ringScene&&active)ringScene.draw({x:mx,y:my,p:progress,time,intensity:strength});
+  if(ringScene&&active&&(now-lastDraw>=33||storyDirty)){lastDraw=now;ringScene.draw({x:mx,y:my,p:progress,time,intensity:strength});}
   if(filmLoaded&&active&&!ringScene)film.playbackRate=number(config.speed,.7,1.3,1);
   storyDirty=false;
  }
@@ -77,9 +77,9 @@ async function startRings(){
  if(ringAttempted||ringLoading||ringScene||story.hidden||!enabled()||navigator.connection?.saveData)return;
  ringLoading=true;ringAttempted=true;
  try{
-  const mod=await import('./ring-scene.js?v=11');
+  const mod=await import('./ring-scene.js?v=12');
   if(story.hidden||!enabled()){ringAttempted=false;return}
-  ringScene=mod.createScene(ringHost,{mobile:()=>mobile.matches,onLost:()=>{ringScene=null;visual.classList.remove('webgl-ready');syncFilm();request()}});
+  ringScene=mod.createScene(ringHost,{mobile:()=>mobile.matches,onLost:()=>{ringScene?.dispose();ringScene=null;visual.classList.remove('webgl-ready');syncFilm();request()}});
   visual.classList.add('webgl-ready');film.pause();$('#visual-note').textContent='Modelo 3D ilustrativo';request();
  }catch(e){console.warn('Alternativa fotográfica:',e.message);syncFilm()}finally{ringLoading=false}
 }

@@ -14,8 +14,9 @@ try{
   assert.equal(await page.locator('.route-view:visible').count(),1);
   assert.ok(await page.locator('[data-view=inicio]').isVisible());
   const before=await page.locator('.visual-sticky').evaluate(el=>el.style.getPropertyValue('--photo-x'));
-  await page.waitForTimeout(450);
-  assert.notEqual(before,await page.locator('.visual-sticky').evaluate(el=>el.style.getPropertyValue('--photo-x')),'idle motion '+width);
+  const frames=await page.locator('#ring-host').evaluate(el=>Number(el.dataset.frames||0));
+  await page.waitForFunction(({before,frames})=>document.querySelector('.visual-sticky').style.getPropertyValue('--photo-x')!==before&&Number(document.querySelector('#ring-host').dataset.frames||0)>=frames+2,{before,frames},{timeout:15000});
+  console.log('Movimento automático e quadros 3D OK em',width);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflow '+width);
   await page.locator('#menu-open').click();
   assert.ok(await page.locator('#site-menu').isVisible());
@@ -40,6 +41,7 @@ try{
   await page.locator('#studio-open').click();
   assert.ok(await page.locator('#studio').isVisible());
   await page.locator('#studio-close').click();
+  if(width>=1000){await page.locator('.desktop-nav a[href="#catalogo"]').click();await page.waitForFunction(()=>!document.querySelector('#catalogo').hidden);assert.equal(await page.locator('.product:visible').count(),4)}
   assert.deepEqual(errors,[],'JS errors '+width);
   await page.close();
  }
