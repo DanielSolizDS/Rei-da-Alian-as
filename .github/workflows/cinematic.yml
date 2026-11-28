@@ -1,0 +1,68 @@
+name: Vitrine cinematográfica
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cinematic.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar vitrine e efeitos
+        run: |
+          mkdir -p preview-dist/assets/images
+          cp -R assets/images/. preview-dist/assets/images/
+ python -c "from pathlib import Path; s=Path('.github/workflows/preview.yml').read_text(); a=s.split('PREVIEW_HTML: |',1)[1].split('        run: |',1)[0]; h=chr(10).join(x.strip() for x in a.splitlines()).strip().replace('[LT]',chr(60)).replace('[GT]',chr(62)).replace('[AMP]',chr(38)); assert 'id='+chr(34)+'catalogo'+chr(34) in h; Path('preview-dist/index.html').write_text(h.replace(chr(60)+'/head'+chr(62),chr(60)+'link rel=stylesheet href=cinematic.css'+chr(62)+chr(60)+'/head'+chr(62)).replace(chr(60)+'/body'+chr(62),chr(60)+'script src=cinematic.js defer'+chr(62)+chr(60)+'/script'+chr(62)+chr(60)+'/body'+chr(62)),encoding='utf-8')"
+ python -c "from pathlib import Path; s=Path('.github/workflows/cinematic.yml').read_text().rsplit(chr(10)+'# RDA-START',1)[1].split(chr(10)+'# RDA-END',1)[0]; s=chr(10).join(x.lstrip()[2:] for x in s.splitlines() if x.lstrip().startswith('# ')); a,b=s.split('---RDA-JS---',1); decode=lambda t:t.replace('[LT]',chr(60)).replace('[GT]',chr(62)).replace('[AMP]',chr(38)); Path('preview-dist/cinematic.css').write_text(decode(a),encoding='utf-8'); Path('preview-dist/cinematic.js').write_text(decode(b),encoding='utf-8')"
+          node --check preview-dist/cinematic.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview-dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+# RDA-START
+# :root{--gold:#D4AF37;--bg:#080808;--ink:#F8F5EF;--muted:#E8D5B5}.hero{min-height:calc(100svh - 135px);overflow:hidden}.hero:before{background:linear-gradient(90deg,#080808ef,#080808b8 43%,#08080844 75%,#08080899)}.stage{position:relative;z-index:2;min-height:inherit}.hero h1{text-shadow:0 4px 35px #0009}.cine{position:relative;height:190vh;background:radial-gradient(ellipse at center,#302415,#080808 65%)}.cine-stage{position:sticky;top:100px;height:calc(100svh - 100px);overflow:hidden;display:grid;place-items:center;perspective:900px;color:#F8F5EF}.cine-copy{position:absolute;bottom:10%;text-align:center;z-index:3;padding:0 20px}.cine-copy h2{font-size:clamp(30px,5vw,65px)}.cine-rings{position:absolute;inset:0;display:grid;place-items:center;transform-style:preserve-3d;pointer-events:none}.ring{position:absolute;width:clamp(120px,29vw,390px);aspect-ratio:1;border-radius:50%;background:transparent;border:clamp(15px,3.8vw,48px) solid #c9a249;box-shadow:inset 0 2px 3px #fff7c2,inset 0 -7px 12px #775016,0 0 2px 2px #f6e4a0,0 12px 35px #0009;transform-style:preserve-3d}.ring:after{content:"";position:absolute;inset:-13%;border:2px solid #f8e8b0;border-radius:50%;opacity:.55}.ring.a{transform:translateX(-25%) rotateY(-28deg) rotateX(25deg)}.ring.b{transform:translateX(25%) rotateY(28deg) rotateX(-25deg);border-color:#e0bd65}.cine-line{position:absolute;width:min(90%,950px);height:70%;fill:none;stroke:#D4AF37;stroke-width:1;opacity:.55;pointer-events:none}.spark{position:absolute;width:3px;height:3px;background:#f3d287;border-radius:50%;box-shadow:0 0 10px #d4af37;opacity:.5;animation:drift 8s ease-in-out infinite alternate;pointer-events:none}@keyframes drift{to{transform:translate3d(12px,-40px,0);opacity:.15}}.motion-ready .reveal{opacity:0;transform:translateY(25px);transition:opacity .7s,transform .8s}.motion-ready .reveal.seen{opacity:1;transform:none}.product{transform-style:preserve-3d;transition:transform .18s ease,box-shadow .3s}.product:hover{box-shadow:0 12px 40px #d4af371a}.product img{transition:transform .65s,filter .65s}.product:hover img{transform:scale(1.06);filter:brightness(1.08)}.ctas .btn{transition:transform .2s ease,filter .2s}.motion-control{position:absolute;top:14px;right:5%;z-index:4;font-size:11px}.cine-note{position:absolute;top:18px;left:5%;color:#d6c8ae;font-size:11px;letter-spacing:1px}.grid{scroll-snap-type:x proximity}.grid .product{scroll-snap-align:start}.light .cine{background:radial-gradient(ellipse at center,#604629,#17120d 75%)}@media(max-width:680px){.cine{height:140vh}.cine-stage{top:90px;height:calc(85svh - 90px)}.cine-copy{bottom:8%}.grid{display:grid;grid-auto-flow:column;grid-auto-columns:76%;grid-template-columns:none;overflow-x:auto;padding-bottom:12px}.hero{min-height:auto}}@media(prefers-reduced-motion:reduce){.cine{height:auto}.cine-stage{position:relative;top:auto;height:480px}.spark{animation:none}.motion-ready .reveal{opacity:1;transform:none}.ring,.product,.btn{transition:none!important}}
+# ---RDA-JS---
+# (function(){
+# const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+# const fine=matchMedia('(pointer:fine)');
+# const hero=document.querySelector('.hero');
+# if(!hero)return;
+# const section=document.createElement('section');
+# section.className='cine';
+# section.innerHTML='[LT]div class="cine-stage"[GT][LT]span class="cine-note"[GT]ESTUDO VISUAL · REPRESENTAÇÃO ILUSTRATIVA[LT]/span[GT][LT]button type="button" class="motion-control" aria-pressed="false"[GT]Pausar efeitos[LT]/button[GT][LT]svg class="cine-line" viewBox="0 0 900 500" aria-hidden="true"[GT][LT]path d="M10 250 C230 10 340 490 450 250 S670 10 890 250"/[GT][LT]/svg[GT][LT]div class="cine-rings" aria-hidden="true"[GT][LT]div class="ring a"[GT][LT]/div[GT][LT]div class="ring b"[GT][LT]/div[GT][LT]/div[GT][LT]div class="cine-copy"[GT][LT]div class="eyebrow"[GT]Ouro · Design · União[LT]/div[GT][LT]h2[GT]Dois caminhos. Uma história.[LT]/h2[GT][LT]a class="btn gold" href="#personalizar"[GT]CRIE SUA ALIANÇA[LT]/a[GT][LT]/div[GT][LT]/div[GT]';
+# hero.after(section);
+# const stage=section.querySelector('.cine-stage'),a=section.querySelector('.ring.a'),b=section.querySelector('.ring.b'),line=section.querySelector('path'),control=section.querySelector('button'),copy=section.querySelector('.cine-copy h2');
+# const length=line.getTotalLength();line.style.strokeDasharray=length;
+# let paused=reduce.matches;try{paused=paused||localStorage.getItem('rda-effects')==='off'}catch(e){}
+# let x=0,y=0,frame=0;
+# const low=innerWidth[LT]768||(navigator.hardwareConcurrency||8)[LT]=4;
+# for(let i=0;i[LT](low?10:28);i++){const s=document.createElement('i');s.className='spark';s.style.left=(i*37%97)+'%';s.style.top=(i*23%83)+'%';s.style.animationDelay=-(i%8)+'s';stage.append(s)}
+# function enabled(){return !paused[AMP][AMP]!reduce.matches}
+# function render(){frame=0;const rect=section.getBoundingClientRect();const p=Math.max(0,Math.min(1,-rect.top/Math.max(1,section.offsetHeight-stage.offsetHeight)));const t=enabled()?p:0;const spread=25+Math.sin(t*Math.PI)*55;const scale=1+Math.sin(t*Math.PI)*.22;const mx=enabled()[AMP][AMP]fine.matches?x*8:0;const my=enabled()[AMP][AMP]fine.matches?y*8:0;a.style.transform='translate3d('+(-spread)+'%,'+my+'px,0) rotateY('+(-28+t*300+mx)+'deg) rotateX('+(25+t*60)+'deg) scale('+scale+')';b.style.transform='translate3d('+spread+'%,'+(-my)+'px,0) rotateY('+(28-t*300+mx)+'deg) rotateX('+(-25-t*60)+'deg) scale('+scale+')';line.style.strokeDashoffset=enabled()?length*(1-t):0;copy.textContent=t[LT].33?'Dois caminhos. Uma história.':t[LT].67?'Cada detalhe, uma escolha.':'Juntos, para sempre.';if(enabled()[AMP][AMP]rect.top[LT]innerHeight[AMP][AMP]rect.bottom[GT]0)hero.style.backgroundPosition='center '+(53+t*9)+'%';}
+# function request(){if(!frame)frame=requestAnimationFrame(render)}
+# function sync(){control.textContent=enabled()?'Pausar efeitos':'Ativar efeitos';control.setAttribute('aria-pressed',String(!enabled()));document.documentElement.classList.toggle('motion-ready',enabled());section.querySelectorAll('.spark').forEach(s=[GT]s.style.animationPlayState=enabled()?'running':'paused');request()}
+# control.addEventListener('click',()=[GT]{paused=!paused;try{localStorage.setItem('rda-effects',paused?'off':'on')}catch(e){}sync()});
+# reduce.addEventListener('change',sync);addEventListener('scroll',request,{passive:true});addEventListener('resize',request,{passive:true});if(fine.matches)stage.addEventListener('pointermove',e=[GT]{x=(e.clientX/innerWidth-.5)*2;y=(e.clientY/innerHeight-.5)*2;request()});
+# if('IntersectionObserver'in window){const obs=new IntersectionObserver(es=[GT]es.forEach(e=[GT]{if(e.isIntersecting)e.target.classList.add('seen');else if(e.boundingClientRect.top[GT]0)e.target.classList.remove('seen')}),{threshold:.08});document.querySelectorAll('.section,.product,.cat').forEach((el,i)=[GT]{el.classList.add('reveal');el.style.transitionDelay=Math.min(i%4,3)*65+'ms';obs.observe(el)})}
+# if(fine.matches){document.querySelectorAll('.product,.ctas .btn').forEach(el=[GT]{el.addEventListener('pointermove',e=[GT]{if(!enabled())return;const r=el.getBoundingClientRect(),dx=(e.clientX-r.left)/r.width-.5,dy=(e.clientY-r.top)/r.height-.5;el.style.transform=el.classList.contains('product')?'perspective(700px) rotateX('+(-dy*7)+'deg) rotateY('+(dx*7)+'deg)':'translate('+(dx*9)+'px,'+(dy*9)+'px)'});el.addEventListener('pointerleave',()=[GT]el.style.transform='')})}
+# sync();
+# })();
+# RDA-END
