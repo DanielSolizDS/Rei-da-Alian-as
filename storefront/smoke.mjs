@@ -11,4 +11,8 @@ assert.match(js,/requestAnimationFrame/);
 assert.match(js,/visibilitychange/);
 assert.match(js,/wa\.me\/5511952070845/);
 assert.ok(!html.includes('premium.js'));
+assert.match(html,/id="site-menu"/);
+assert.match(html,/id="menu-open"/);
+assert.equal((html.match(/data-view="/g)||[]).length,7);
+assert.match(js,/hashchange/);
 console.log('Estrutura da vitrine, catálogo, orçamento e controles validados.');

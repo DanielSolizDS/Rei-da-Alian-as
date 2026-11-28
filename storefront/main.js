@@ -3,7 +3,7 @@ const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const story=$('.story'),visual=$('.visual-sticky'),film=$('#hero-film'),header=$('#site-header'),button=$('#motion-toggle'),trace=$('.gold-trace path'),caption=$('#story-word');
 const mobile=matchMedia('(max-width:999px)'),fine=matchMedia('(pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const desktopPin=matchMedia('(min-width:1000px) and (min-height:640px) and (pointer:fine)');
+const desktopPin={matches:false};
 const theme=$('#theme'),quote=$('#quote'),catalog=$('.catalog-scroll'),track=$('#product-track');
 const defaults={motion:'on',intensity:1,speed:1,gold:'#d4af37',title:'Alianças em Ouro 18K que celebram a união eterna.',subtitle:$('.hero-description').textContent,banner:$('.photo-layer img').getAttribute('src'),products:{}};
 const stored=store.get('rda-studio-v1',{});
@@ -33,7 +33,7 @@ function render(now){
  const dt=last?Math.min(50,now-last):16;last=now;
  const active=enabled(),strength=active?number(config.intensity,.35,1.5,1):0;
  if(active&&visible)time+=dt*.001*number(config.speed,.4,1.5,1);
- if(visible||storyDirty){
+ if(!story.hidden&&(visible||storyDirty)){
   const r=story.getBoundingClientRect(),sticky=$('.visual-sticky');
   const distance=Math.max(240,story.offsetHeight-sticky.offsetHeight,mobile.matches?innerHeight*.65:0);
   progress=active?clamp((window.scrollY-Math.max(0,window.scrollY+r.top-headerHeight))/distance):0;
@@ -53,10 +53,10 @@ function render(now){
   storyDirty=false;
  }
  if(catalogVisible||!active)catalogMotion();
- if(active&&visible)request();
+ if(active&&visible&&!story.hidden)request();
 }
 function syncFilm(){
- const allowed=enabled()&&visible&&!document.hidden&&!navigator.connection?.saveData&&!filmFailed;
+ const allowed=!story.hidden&&enabled()&&visible&&!document.hidden&&!navigator.connection?.saveData&&!filmFailed;
  if(!allowed){film.pause();return}
  if(!filmLoaded){
   filmLoaded=true;film.muted=true;film.playsInline=true;
@@ -97,12 +97,12 @@ if(fine.matches)$$('.product,.hero-copy .btn').forEach(el=>{
 });
 function filter(value){
  selectedFilter=value;cards.forEach(el=>el.hidden=value!=='all'&&el.dataset.category!==value);
- $$('.cat[data-filter]').forEach(c=>{const on=c.dataset.filter===value;c.classList.toggle('active',on);c.setAttribute('aria-pressed',String(on))});
+ $('.cat[data-filter],.filter-tab[data-filter]').forEach(c=>{const on=c.dataset.filter===value;c.classList.toggle('active',on);if(on)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});
  catalog.classList.toggle('filtered',value!=='all');track.scrollLeft=0;track.style.removeProperty('--catalog-x');measure();
 }
-$$('[data-filter]').forEach(el=>el.addEventListener('click',()=>filter(el.dataset.filter)));
+// Filters are URL routes; route handler owns catalog state.
 function productName(id){return $('h3',cards.find(el=>el.dataset.category===id))?.textContent||''}
-$$('.customize-product').forEach(el=>el.addEventListener('click',()=>{const name=productName(el.dataset.product);quote.elements.referencia.value=name;$('#quote-model').hidden=false;$('#quote-model').textContent='Modelo selecionado: '+name;$('#personalizar').scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'})}));
+$$('.customize-product').forEach(el=>el.addEventListener('click',()=>{const name=productName(el.dataset.product);quote.elements.referencia.value=name;$('#quote-model').hidden=false;$('#quote-model').textContent='Modelo selecionado: '+name;navigate('#personalizar')}));
 quote.addEventListener('submit',e=>{
  e.preventDefault();const d=new FormData(quote),phone=String(d.get('telefone')||'').replace(/\D/g,'');const name=String(d.get('nome')||'').trim();
  if(!name){quote.elements.nome.setCustomValidity('Informe seu nome.');quote.elements.nome.reportValidity();return}
@@ -127,4 +127,30 @@ fields.product.addEventListener('change',fillProduct);
 $('#studio-open').addEventListener('click',openStudio);$('#studio-close').addEventListener('click',()=>studio.close());
 form.addEventListener('submit',e=>{e.preventDefault();for(const k of ['motion','gold','title','subtitle','banner'])config[k]=fields[k].value;for(const k of ['intensity','speed'])config[k]=Number(fields[k].value);const id=fields.product.value;config.products[id]={name:fields.productName.value,collection:fields.productCollection.value,image:safeImage(fields.productImage.value,originals[id].image)};store.set('rda-studio-v1',config);applyConfig();$('#studio-feedback').textContent='Configuração salva apenas neste navegador.'});
 $('#studio-reset').addEventListener('click',()=>{config={...defaults,products:{}};store.set('rda-studio-v1',config);applyConfig();studio.close()});
-applyConfig();measure();
+const drawer=$('#site-menu'),menuOpen=$('#menu-open'),menuClose=$('#menu-close');
+function openMenu(){if(drawer.open)return;drawer.showModal();document.body.classList.add('menu-open');menuOpen.setAttribute('aria-expanded','true');menuClose.focus()}
+function closeMenu(){if(drawer.open)drawer.close()}
+menuOpen.addEventListener('click',openMenu);menuClose.addEventListener('click',closeMenu);
+drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeMenu()}});
+drawer.addEventListener('close',()=>{document.body.classList.remove('menu-open');menuOpen.setAttribute('aria-expanded','false');menuOpen.focus({preventScroll:true})});
+const pageNames={inicio:'Início',catalogo:'Catálogo',colecoes:'Coleções',personalizar:'Personalizar',medidas:'Guia de medidas',sobre:'Sobre nós',atendimento:'Atendimento'};
+const filters=new Set(['all','casamento','noivado','moderno','textura']);
+let currentRoute='';
+function route(){
+ const hash=location.hash.slice(1)||'inicio',parts=hash.split('/');
+ const view=Object.hasOwn(pageNames,parts[0])?parts[0]:'inicio';
+ const selected=view==='catalogo'&&filters.has(parts[1])?parts[1]:'all';
+ const key=view+(view==='catalogo'&&selected!=='all'?'/'+selected:'');
+ if(currentRoute===key)return;
+ currentRoute=key;
+ $('.route-view').forEach(el=>{el.hidden=el.dataset.view!==view});
+ if(view==='catalogo'){filter(selected);cards.filter(el=>!el.hidden).forEach(el=>el.classList.add('seen'))}
+ $('.drawer-link').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ document.title=pageNames[view]+' · Rei das Alianças';
+ visible=view==='inicio';storyDirty=true;last=0;syncFilm();
+ window.scrollTo({top:0,behavior:'instant'});measure();request();
+}
+function navigate(hash){if(location.hash===hash){route();return}location.hash=hash;route()}
+addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const h=a.getAttribute('href');if(!h)return;e.preventDefault();closeMenu();navigate(h)});
+route();applyConfig();measure();
