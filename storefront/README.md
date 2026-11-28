@@ -13,3 +13,6 @@ Apenas `.github/workflows/hero-background.yml` publica a vitrine. Workflows hist
 
 ## Fundo Eternidade (V9)
 O fundo usa a fotografia ilustrativa de duas alianças já presente no repositório. O workflow renderiza um movimento de câmera cíclico de oito segundos (MP4/WebM), sem baixar vídeo externo. O parallax é aplicado pela rotina existente e a composição vertical é alinhada à área de respiro do hero. Não é um modelo 3D nem uma filmagem das peças reais da loja.
+
+## Signature V10
+Visual inspirado nas referências fornecidas: duas alianças tridimensionais, fotografia de apoio, título à esquerda, produto à direita, seis categorias e navegação horizontal em desktop. Menu lateral permanece disponível. Cena 3D é ilustrativa e tem fallback fotográfico; preços não confirmados continuam sob consulta.

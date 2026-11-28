@@ -2,6 +2,7 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const story=$('.story'),visual=$('.visual-sticky'),film=$('#hero-film'),header=$('#site-header'),button=$('#motion-toggle'),trace=$('.gold-trace path'),caption=$('#story-word');
+let ringScene=null,ringAttempted=false,ringLoading=false;const ringHost=$('#ring-host');
 const mobile=matchMedia('(max-width:999px)'),fine=matchMedia('(pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const desktopPin={matches:false};
 const theme=$('#theme'),quote=$('#quote'),catalog=$('.catalog-scroll'),track=$('#product-track');
@@ -20,7 +21,7 @@ let selectedFilter='all',visible=true,catalogVisible=false,frame=0,last=0,lastDr
 trace.style.strokeDasharray=String(traceLength);
 const motes=[];for(let i=0;i<(mobile.matches?11:24);i++){const d=document.createElement('i');d.className='mote';d.style.left=(6+i*37%90)+'%';d.style.top=(9+i*23%78)+'%';$('.motes').append(d);motes.push(d)}
 const enabled=()=>config.motion!=='off'&&!reduced.matches;
-function measure(){if(!story.hidden){const art=$('.mobile-art');const sr=story.getBoundingClientRect(),ar=art.getBoundingClientRect();if(ar.height>0){story.style.setProperty('--art-top',Math.round(ar.top-sr.top-10)+'px');story.style.setProperty('--art-height',Math.round(ar.height+20)+'px')}}headerHeight=header.offsetHeight||100;document.documentElement.style.setProperty('--header-h',headerHeight+'px');catalog.style.setProperty('--catalog-height',Math.ceil(track.getBoundingClientRect().height)+'px');syncFilm();storyDirty=true;request()}
+function measure(){if(!story.hidden){const art=$('.mobile-art');const sr=story.getBoundingClientRect(),ar=art.getBoundingClientRect();if(ar.height>0){story.style.setProperty('--art-top',Math.round(ar.top-sr.top-10)+'px');story.style.setProperty('--art-height',Math.round(ar.height+20)+'px')}}ringScene?.resize();headerHeight=header.offsetHeight||100;document.documentElement.style.setProperty('--header-h',headerHeight+'px');catalog.style.setProperty('--catalog-height',Math.ceil(track.getBoundingClientRect().height)+'px');syncFilm();storyDirty=true;request()}
 function request(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
 function catalogMotion(){
  if(!enabled()||!desktopPin.matches||selectedFilter!=='all'){track.style.removeProperty('--catalog-x');return}
@@ -49,13 +50,15 @@ function render(now){
   const words=progress<.33?'Dois caminhos, uma história.':progress<.67?'Cada detalhe tem significado.':'Juntos, para sempre.';
   if(caption.textContent!==words)caption.textContent=words;
   motes.forEach((d,i)=>{d.hidden=!active;d.style.transform='translate3d('+(fx*(i%4+1)*8+mx*12)+'px,'+(fy*(i%5+1)*9-progress*30)+'px,0)';d.style.opacity=String(.28+(Math.sin(time*.9+i)+1)*.21)});
-  if(filmLoaded&&active)film.playbackRate=number(config.speed,.7,1.3,1);
+  if(ringScene&&active)ringScene.draw({x:mx,y:my,p:progress,time,intensity:strength});
+  if(filmLoaded&&active&&!ringScene)film.playbackRate=number(config.speed,.7,1.3,1);
   storyDirty=false;
  }
  if(catalogVisible||!active)catalogMotion();
  if(active&&visible&&!story.hidden)request();
 }
 function syncFilm(){
+ if(ringScene){film.pause();return}
  const allowed=!story.hidden&&enabled()&&(visible||story.getBoundingClientRect().top<innerHeight&&story.getBoundingClientRect().bottom>0)&&!document.hidden&&!navigator.connection?.saveData&&!filmFailed;
  if(!allowed){film.pause();return}
  if(!filmLoaded){
@@ -70,11 +73,23 @@ function syncFilm(){
 }
 film.addEventListener('playing',()=>{visual.classList.add('film-ready');$('#visual-note').textContent='Animação fotográfica ilustrativa';});
 film.addEventListener('error',()=>{filmFailed=true;visual.classList.remove('film-ready');$('#visual-note').textContent='Imagem ilustrativa';});
+async function startRings(){
+ if(ringAttempted||ringLoading||ringScene||story.hidden||!enabled()||navigator.connection?.saveData)return;
+ ringLoading=true;ringAttempted=true;
+ try{
+  const mod=await import('./ring-scene.js?v=10');
+  if(story.hidden||!enabled()){ringAttempted=false;return}
+  ringScene=mod.createScene(ringHost,{mobile:()=>mobile.matches,onLost:()=>{ringScene=null;visual.classList.remove('webgl-ready');syncFilm();request()}});
+  visual.classList.add('webgl-ready');film.pause();$('#visual-note').textContent='Modelo 3D ilustrativo';request();
+ }catch(e){console.warn('Alternativa fotográfica:',e.message);syncFilm()}finally{ringLoading=false}
+}
 function syncMotion(){
  document.documentElement.classList.toggle('motion-on',enabled());
  button.textContent=reduced.matches?'Movimento reduzido':enabled()?'Pausar efeitos':'Ativar efeitos';
  button.setAttribute('aria-pressed',String(!enabled()));
  button.disabled=reduced.matches;
+ if(!enabled()&&ringScene){ringScene.dispose();ringScene=null;ringAttempted=false;visual.classList.remove('webgl-ready');$('#visual-note').textContent='Imagem ilustrativa'}
+ if(enabled())startRings();
  if(!enabled()){tx=ty=x=y=0;$$('.product,.hero-copy .btn').forEach(e=>e.style.transform='')}
  syncFilm();
  measure();
@@ -147,10 +162,10 @@ function route(){
  if(currentRoute===key)return;
  $$('.route-view').forEach(el=>{el.hidden=el.dataset.view!==view});
  if(view==='catalogo'){filter(selected);cards.filter(el=>!el.hidden).forEach(el=>el.classList.add('seen'))}
- $$('.drawer-link').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ $('.drawer-link,.desktop-nav a[href^="#"]').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  currentRoute=key;
  document.title=pageNames[view]+' · Rei das Alianças';
- visible=view==='inicio';storyDirty=true;last=0;syncFilm();
+ visible=view==='inicio';storyDirty=true;last=0;if(visible){startRings();ringScene?.resize()}syncFilm();
  window.scrollTo({top:0,behavior:'instant'});measure();request();
 }
 function navigate(hash){if(location.hash!==hash)history.pushState(null,'',hash);route()}

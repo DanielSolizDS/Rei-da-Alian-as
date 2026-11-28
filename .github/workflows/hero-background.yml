@@ -22,12 +22,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
       - name: Build da vitrine
         run: |
           mkdir -p preview-dist/assets/images
           cp storefront/index.html storefront/styles.css storefront/main.js preview-dist/
           cp -R assets/images/. preview-dist/assets/images/
+          bun build storefront/ring-scene.js --target browser --outfile preview-dist/ring-scene.js
           node --check preview-dist/main.js
+          node --check preview-dist/ring-scene.js
           node storefront/smoke.mjs
       - name: Preparar video cinematografico
         run: |

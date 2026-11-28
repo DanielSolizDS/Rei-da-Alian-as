@@ -1,18 +1,16 @@
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 const {chromium}=await import(pathToFileURL(process.env.RDA_PLAYWRIGHT).href);
-const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
 try{
  for(const [width,height] of [[360,800],[390,844],[768,1024],[1440,900],[1920,1080]]){
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:width<700,hasTouch:width<1000});
   const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('Erro JS em '+width+': '+e.stack)});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
-  try{
-   await page.waitForFunction(()=>{const v=document.querySelector('#hero-film');return v.readyState>=2&&!v.paused&&v.currentTime>0.05},null,{timeout:30000});
-  }catch(e){console.error('Diagnóstico vídeo',width,await page.locator('#hero-film').evaluate(v=>({ready:v.readyState,paused:v.paused,network:v.networkState,src:v.currentSrc,error:v.error?.message,webm:v.canPlayType('video/webm; codecs="vp9"'),mp4:v.canPlayType('video/mp4'),hidden:document.hidden,storyHidden:document.querySelector('.story').hidden,sourceCount:v.querySelectorAll('source').length})),errors);throw e}
+  await page.waitForFunction(()=>document.querySelector('.visual-sticky').classList.contains('webgl-ready')&&!!document.querySelector('#ring-host canvas'),null,{timeout:30000});
   assert.deepEqual(errors,[],'JS startup '+width);
-  assert.match(await page.locator('#hero-film').evaluate(v=>v.currentSrc),/eternidade/,'new hero asset '+width);
-  console.log('Vídeo reproduzindo em',width);
+  assert.ok(await page.locator('#ring-host canvas').evaluate(c=>c.width>0&&c.height>0));
+  console.log('Cena 3D carregada em',width);
   assert.equal(await page.locator('.route-view:visible').count(),1);
   assert.ok(await page.locator('[data-view=inicio]').isVisible());
   const before=await page.locator('.visual-sticky').evaluate(el=>el.style.getPropertyValue('--photo-x'));
@@ -49,9 +47,10 @@ try{
  await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>document.querySelector('#motion-toggle').disabled);
  assert.equal(await page.locator('#hero-film').evaluate(v=>v.paused&&!v.getAttribute('src')&&v.querySelectorAll('source').length===0),true);
+ assert.equal(await page.locator('#ring-host canvas').count(),0);
  await page.goto('http://127.0.0.1:4173/#catalogo/noivado',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!document.querySelector('#catalogo').hidden);
  assert.equal(await page.locator('.product:visible').count(),1);
  await page.close();
- console.log('OK: menu lateral, rotas independentes, histórico, catálogo, editor, vídeo e cinco resoluções.');
+ console.log('OK: menu lateral, rotas independentes, histórico, catálogo, editor, cena 3D e cinco resoluções.');
 }finally{await browser.close()}
