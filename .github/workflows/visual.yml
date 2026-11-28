@@ -1,0 +1,38 @@
+name: Publicar previa visual
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/visual.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair HTML da previa
+        run: |
+          mkdir -p preview-dist/assets/images
+          cp -R assets/images/. preview-dist/assets/images/
+          python -c "from pathlib import Path; s=Path('.github/workflows/preview.yml').read_text(); a=s.split('PREVIEW_HTML: |',1)[1].split('        run: |',1)[0]; html=chr(10).join(x.strip() for x in a.splitlines()).strip().replace('[LT]',chr(60)).replace('[GT]',chr(62)).replace('[AMP]',chr(38)); assert html.startswith(chr(60)+'!doctype html') and 'id='+chr(34)+'catalogo'+chr(34) in html; Path('preview-dist/index.html').write_text(html,encoding='utf-8')"
+          test -s preview-dist/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview-dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
