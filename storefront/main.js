@@ -100,7 +100,7 @@ if(fine.matches)$$('.product,.hero-copy .btn').forEach(el=>{
 });
 function filter(value){
  selectedFilter=value;cards.forEach(el=>el.hidden=value!=='all'&&el.dataset.category!==value);
- $('.cat[data-filter],.filter-tab[data-filter]').forEach(c=>{const on=c.dataset.filter===value;c.classList.toggle('active',on);if(on)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});
+ $$('.cat[data-filter],.filter-tab[data-filter]').forEach(c=>{const on=c.dataset.filter===value;c.classList.toggle('active',on);if(on)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});
  catalog.classList.toggle('filtered',value!=='all');track.scrollLeft=0;track.style.removeProperty('--catalog-x');measure();
 }
 // Filters are URL routes; route handler owns catalog state.
@@ -145,15 +145,16 @@ function route(){
  const selected=view==='catalogo'&&filters.has(parts[1])?parts[1]:'all';
  const key=view+(view==='catalogo'&&selected!=='all'?'/'+selected:'');
  if(currentRoute===key)return;
- currentRoute=key;
- $('.route-view').forEach(el=>{el.hidden=el.dataset.view!==view});
+ $$('.route-view').forEach(el=>{el.hidden=el.dataset.view!==view});
  if(view==='catalogo'){filter(selected);cards.filter(el=>!el.hidden).forEach(el=>el.classList.add('seen'))}
- $('.drawer-link').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ $$('.drawer-link').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ currentRoute=key;
  document.title=pageNames[view]+' · Rei das Alianças';
  visible=view==='inicio';storyDirty=true;last=0;syncFilm();
  window.scrollTo({top:0,behavior:'instant'});measure();request();
 }
-function navigate(hash){if(location.hash===hash){route();return}location.hash=hash;route()}
+function navigate(hash){if(location.hash!==hash)history.pushState(null,'',hash);route()}
 addEventListener('hashchange',route);
+addEventListener('popstate',route);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const h=a.getAttribute('href');if(!h)return;e.preventDefault();closeMenu();navigate(h)});
 route();applyConfig();measure();
