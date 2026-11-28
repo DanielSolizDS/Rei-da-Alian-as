@@ -1,0 +1,40 @@
+name: Publicar cinema
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cinema-deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Montar e validar vitrine
+        run: |
+          f=.github/workflows/cinematic.yml
+          sed -n '/run: |/,/uses: actions\/configure-pages/p' "$f" | tail -n +2 | head -n -1 | sed 's/^ *//' > /tmp/rda-cinema.sh
+          bash -e -o pipefail /tmp/rda-cinema.sh
+          test -s preview-dist/index.html
+          test -s preview-dist/cinematic.css
+          test -s preview-dist/cinematic.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview-dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
