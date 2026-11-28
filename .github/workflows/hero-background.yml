@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -38,6 +38,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/rda-browser" --no-audit --no-fund playwright@1.56.1
           node "$RUNNER_TEMP/rda-browser/node_modules/playwright/cli.js" install --with-deps chromium
           python -m http.server 4173 --directory preview-dist > /tmp/rda-http.log 2>&1 &
+          for i in $(seq 1 20); do curl --fail --silent http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
+          curl --fail --silent http://127.0.0.1:4173/ > /dev/null
           export RDA_PLAYWRIGHT="$RUNNER_TEMP/rda-browser/node_modules/playwright/index.mjs"
           node storefront/browser-smoke.mjs
       - uses: actions/configure-pages@v5
