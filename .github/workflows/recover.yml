@@ -1,0 +1,22 @@
+name: Recuperar fonte original
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Executar restauracao verificada
+        run: |
+          f=.github/workflows/restore-source.yml
+          test "$(git hash-object "$f")" = 3ced25f0610d9e5a07b215b68b479467c42695ee
+          sed -n '/run: |/,$p' "$f" | tail -n +2 | sed 's/^ *//' | tee /tmp/rda-restore.sh
+          bash -e -o pipefail /tmp/rda-restore.sh
