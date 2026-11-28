@@ -212,3 +212,6 @@ body.menu-open{overflow:hidden}
 @media(max-width:680px){header .head{min-height:58px;gap:7px;padding-block:8px}.menu-trigger{min-height:42px;min-width:42px;padding:8px}.menu-trigger span{display:none}.brand{font-size:11px;white-space:normal}.brand svg{width:24px;height:24px}.head .actions{gap:5px}.head .actions .btn{padding:7px 9px;font-size:10px}.head .actions button{font-size:10px;padding:7px}.hero-main{padding-top:26px}.story .mobile-art{height:clamp(160px,26svh,220px)}.route-view.section{padding-inline:5%}.filter-tab{padding:7px 10px;font-size:11px}.product h3{font-size:19px}.product .info{padding:11px}.product .btn{font-size:10px;padding:8px}.collection-tile div{padding:12px}.collection-tile h3{font-size:21px}.foot{padding-bottom:80px}}
 @media(max-width:380px){.brand svg{display:none}.head .brand{font-size:10px}.menu-trigger{min-width:38px;padding:6px}}
 @media(prefers-reduced-motion:reduce){.drawer[open]{animation:none}.collection-tile img{transition:none}}
+
+/* Prevent nested panels and media from expanding the viewport. */
+.route-view,.hero-main,.story-content,.spotbody,.spotfoot{min-width:0}.story .spotfoot{flex-wrap:wrap}.hero-copy,.story .spot{max-width:100%}.hero-copy h1{overflow-wrap:break-word}

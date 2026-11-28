@@ -56,14 +56,17 @@ function render(now){
  if(active&&visible&&!story.hidden)request();
 }
 function syncFilm(){
- const allowed=!story.hidden&&enabled()&&visible&&!document.hidden&&!navigator.connection?.saveData&&!filmFailed;
+ const allowed=!story.hidden&&enabled()&&(visible||story.getBoundingClientRect().top<innerHeight&&story.getBoundingClientRect().bottom>0)&&!document.hidden&&!navigator.connection?.saveData&&!filmFailed;
  if(!allowed){film.pause();return}
  if(!filmLoaded){
   filmLoaded=true;film.muted=true;film.playsInline=true;
-  film.src=mobile.matches?film.dataset.mobileSource:film.dataset.source;
+  const webm=mobile.matches?film.dataset.mobileWebm:film.dataset.webm;
+  const mp4=mobile.matches?film.dataset.mobileSource:film.dataset.source;
+  const sources=film.canPlayType('video/webm; codecs="vp9"')?[[webm,'video/webm'],[mp4,'video/mp4']]:[[mp4,'video/mp4'],[webm,'video/webm']];
+  for(const [url,type] of sources){const source=document.createElement('source');source.src=url;source.type=type;film.append(source)}
   film.load();
  }
- if(film.paused)film.play().catch(()=>{});
+ if(film.paused)film.play().catch(e=>{if(e.name!=='AbortError')console.warn('Reprodução automática:',e.name,e.message)});
 }
 film.addEventListener('playing',()=>{visual.classList.add('film-ready');$('#visual-note').textContent='Vídeo ilustrativo';});
 film.addEventListener('error',()=>{filmFailed=true;visual.classList.remove('film-ready');$('#visual-note').textContent='Imagem ilustrativa';});

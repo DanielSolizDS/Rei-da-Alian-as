@@ -19,11 +19,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: bun install --frozen-lockfile
       - name: Build da vitrine
         run: |
           mkdir -p preview-dist/assets/images
@@ -39,6 +37,10 @@ jobs:
           curl --fail --location --retry 2 --max-time 60 'https://videos.pexels.com/video-files/9206885/9206885-hd_1920_1080_25fps.mp4' -o /tmp/rda-film.mp4
           ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=1600:-2,fps=24' -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart preview-dist/assets/video/alliances.mp4
           ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=960:-2,fps=24' -c:v libx264 -preset fast -crf 27 -pix_fmt yuv420p -movflags +faststart preview-dist/assets/video/alliances-mobile.mp4
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=1280:-2,fps=24' -c:v libvpx-vp9 -deadline realtime -cpu-used 5 -b:v 0 -crf 32 preview-dist/assets/video/alliances.webm
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/rda-film.mp4 -an -vf 'scale=720:-2,fps=24' -c:v libvpx-vp9 -deadline realtime -cpu-used 5 -b:v 0 -crf 35 preview-dist/assets/video/alliances-mobile.webm
+          test -s preview-dist/assets/video/alliances.webm
+          test -s preview-dist/assets/video/alliances-mobile.webm
           test -s preview-dist/assets/video/alliances.mp4
           test -s preview-dist/assets/video/alliances-mobile.mp4
       - name: Testar desktop e mobile no Chromium

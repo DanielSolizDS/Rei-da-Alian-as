@@ -7,3 +7,6 @@ A vitrine estática utiliza HTML/CSS, JavaScript e Three.js empacotado pelo Bun.
 
 ## Fundo cinematográfico (V5)
 Vídeo ilustrativo: Wedding rings in the dark, Khursandchik Yuldashov, Pexels: https://www.pexels.com/video/wedding-rings-in-the-dark-9206885/ . Licença: https://www.pexels.com/license/ . O build baixa o clipe e produz MP4 silenciosos para desktop e mobile. A vitrine utiliza parallax e movimento fotográfico; o modelo Three.js permanece no código, porém não é carregado nesta versão. Se reprodução estiver indisponível, permanece a foto local.
+
+## Publicação ativa
+Apenas `.github/workflows/hero-background.yml` publica a vitrine. Workflows históricos foram preservados em `docs/workflows-archive/`, fora do diretório executável. O React original continua em desenvolvimento e não foi declarado aprovado. O vídeo é disponibilizado em WebM (VP9) e MP4 (H.264), com variantes para celular. O teste no navegador exige reprodução efetiva e valida navegação, filtros, editor local e responsividade antes de publicar.
