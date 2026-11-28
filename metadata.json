@@ -1,0 +1,8 @@
+{
+  "name": "Rei das Alianças",
+  "description": "Joalheria especializada em alianças de ouro 18K, casamento, noivado e peças personalizadas sob medida.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

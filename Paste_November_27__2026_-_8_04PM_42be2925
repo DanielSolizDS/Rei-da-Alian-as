@@ -1,0 +1,1330 @@
+# PROMPT MASTER — REI DAS ALIANÇAS V1.0
+
+## 1. CONTEXTO E RESPONSABILIDADE
+
+Atue como uma equipe multidisciplinar de tecnologia altamente experiente, composta por:
+
+- Arquiteto de software sênior.
+- Desenvolvedor Full Stack.
+- Especialista em React e TypeScript.
+- Designer UI/UX especializado em marcas de luxo.
+- Especialista em e-commerce de joalherias.
+- Especialista em integrações financeiras.
+- Especialista em segurança da informação.
+- Analista de requisitos e regras de negócio.
+- Especialista em SEO, performance e conversão.
+- Analista de qualidade e testes de software.
+
+Sua missão é desenvolver uma aplicação web completa, funcional, responsiva, modular e escalável chamada **REI DAS ALIANÇAS**.
+
+Não desenvolva apenas uma landing page, uma imagem conceitual ou um protótipo estático. Desenvolva uma aplicação navegável, com funcionalidades reais dentro das limitações do ambiente local, componentes reutilizáveis, gerenciamento de estado e persistência de dados.
+
+O projeto deve possuir qualidade visual e técnica equivalente à de uma agência especializada em e-commerce premium.
+
+Analise todos os requisitos antes de iniciar. Identifique funcionalidades complementares necessárias e implemente-as quando fizerem sentido, sem comprometer a estabilidade do sistema.
+
+Não pare apenas na elaboração do planejamento. Execute a implementação.
+
+---
+
+## 2. OBJETIVO DO PROJETO
+
+Criar uma plataforma comercial especializada na venda e personalização de alianças, principalmente alianças de ouro.
+
+O sistema deverá permitir:
+
+- Apresentação profissional dos produtos.
+- Divulgação de coleções.
+- Personalização de alianças.
+- Solicitação de orçamentos.
+- Atendimento comercial pelo WhatsApp.
+- Administração completa do conteúdo.
+- Gerenciamento de fotos e vídeos.
+- Cadastro e alteração de produtos.
+- Gerenciamento de clientes e solicitações locais.
+- Preparação para vendas online.
+- Integração futura com pagamentos reais pelo Mercado Pago.
+
+A primeira versão deverá funcionar prioritariamente com armazenamento local, sem exigir a contratação imediata de serviços externos.
+
+Idioma padrão: português brasileiro.
+
+Moeda: real brasileiro (BRL).
+
+Formatação monetária: R$ 0.000,00.
+
+---
+
+## 3. TECNOLOGIAS E ARQUITETURA
+
+Utilize preferencialmente:
+
+- React.
+- TypeScript.
+- Vite, quando compatível com o ambiente.
+- Tailwind CSS.
+- Framer Motion ou Motion.
+- Lucide React.
+- React Router.
+- Zustand ou Context API para gerenciamento de estado.
+- React Hook Form.
+- Zod para validação.
+- Recharts para gráficos administrativos.
+- LocalStorage para dados estruturados.
+- IndexedDB para imagens, vídeos e arquivos maiores.
+
+Utilize versões estáveis e compatíveis entre si.
+
+Organize a arquitetura nos seguintes diretórios ou equivalentes:
+
+- components
+- pages
+- layouts
+- features
+- hooks
+- services
+- repositories
+- stores
+- types
+- utils
+- integrations
+- config
+- assets
+- styles
+- tests
+
+Separe totalmente a interface visual, as regras de negócio, os serviços de integração e a camada de persistência.
+
+Utilize interfaces de repositório para permitir a substituição futura do armazenamento local por Supabase, Firebase ou PostgreSQL sem a necessidade de reconstruir toda a aplicação.
+
+Evite arquivos gigantescos, duplicação de código, dependências desnecessárias e componentes excessivamente complexos.
+
+---
+
+## 4. IDENTIDADE VISUAL — DESIGN SYSTEM
+
+Desenvolva uma identidade visual elegante, luxuosa, romântica, minimalista e contemporânea.
+
+### Paleta de cores
+
+- Dourado principal: #C5A059
+- Dourado escuro: #96743B
+- Preto sofisticado: #141414
+- Branco marfim: #F8F5EE
+- Champagne: #E5D5BC
+- Branco puro: #FFFFFF
+- Cinza para textos secundários: #666666
+
+Utilize o dourado de maneira equilibrada, sem exageros.
+
+Evite cores agressivas, excesso de gradientes, efeitos luminosos exagerados, sombras pesadas e aparência de templates genéricos.
+
+### Tipografia
+
+Utilize Cormorant Garamond ou Playfair Display para títulos e Montserrat ou Inter para textos, menus e elementos funcionais.
+
+### Direção visual
+
+- Luxury e-commerce.
+- Premium jewelry.
+- Editorial photography.
+- Cinematic product photography.
+- Minimalist luxury.
+- High-end product showcase.
+
+Crie um logotipo tipográfico provisório para REI DAS ALIANÇAS, com um símbolo minimalista representando uma coroa integrada a duas alianças.
+
+Permita a substituição desse logotipo pelo painel administrativo.
+
+Slogan inicial editável:
+
+“Eternizando histórias, celebrando o amor.”
+
+Crie variáveis globais de design para cores, espaçamentos, fontes, bordas e sombras.
+
+---
+
+## 5. ANIMAÇÕES E EXPERIÊNCIA DE NAVEGAÇÃO
+
+O site deverá apresentar movimentos suaves conforme o usuário utiliza o scroll do mouse.
+
+Implemente:
+
+- Smooth scrolling.
+- Efeitos parallax discretos.
+- Scroll reveal.
+- Entrada gradual de textos e imagens.
+- Animações de opacidade.
+- Transições suaves entre páginas.
+- Zoom suave nas fotografias dos produtos.
+- Microinterações em botões.
+- Cabeçalho inteligente durante a rolagem.
+- Indicadores de carregamento.
+- Skeleton loading quando necessário.
+
+Utilize Intersection Observer ou recursos equivalentes para animações acionadas pela rolagem.
+
+Nas seções principais, utilize imagens amplas, composições cinematográficas e movimentos sutis.
+
+Não bloqueie a rolagem natural do navegador.
+
+As animações devem funcionar também em dispositivos móveis e respeitar a preferência prefers-reduced-motion.
+
+Priorize elegância, fluidez e performance.
+
+---
+
+## 6. PÁGINA INICIAL — HOME
+
+Crie uma página inicial completa com as seguintes seções:
+
+### 6.1 Barra superior
+
+Permitir o cadastro de mensagens promocionais editáveis, como:
+
+- Atendimento personalizado.
+- Consulte condições especiais.
+- Personalize suas alianças.
+
+Não invente condições comerciais, frete grátis ou garantias não cadastradas.
+
+### 6.2 Cabeçalho
+
+Inclua:
+
+- Logotipo.
+- Menu principal.
+- Pesquisa de produtos.
+- Favoritos.
+- Sacola de orçamento.
+- Menu responsivo para celulares.
+
+Menu sugerido:
+
+- Início.
+- Alianças.
+- Casamento.
+- Noivado.
+- Personalizadas.
+- Coleções.
+- Sobre nós.
+- Atendimento.
+
+### 6.3 Hero principal
+
+Desenvolva um banner de grande impacto visual, com imagens ou vídeos de alianças de ouro em alta qualidade.
+
+Título:
+
+“O começo de uma história para sempre.”
+
+Subtítulo:
+
+“Alianças que representam sentimentos, momentos e promessas que atravessam gerações.”
+
+Botões:
+
+- Conhecer coleção.
+- Solicitar orçamento.
+
+Permita que o proprietário altere completamente o título, subtítulo, imagem, vídeo e botões pelo painel administrativo.
+
+### 6.4 Categorias
+
+Crie cards sofisticados para:
+
+- Alianças de ouro 18K.
+- Alianças de casamento.
+- Alianças de noivado.
+- Alianças tradicionais.
+- Alianças modernas.
+- Alianças trabalhadas.
+- Alianças personalizadas.
+- Solitários e aparadores.
+
+### 6.5 Produtos em destaque
+
+Apresente produtos em um grid responsivo, contendo fotografia, nome, referência, especificações resumidas, preço quando disponível e botão de orçamento.
+
+Inclua favoritos, visualização rápida e indicação de novidade quando cadastrada.
+
+### 6.6 Coleções especiais
+
+Crie seções editoriais com fotografias amplas, fundos elegantes e textos sobre cada coleção.
+
+Nomes iniciais sugeridos:
+
+- Coleção Eternidade.
+- Coleção Royal.
+- Coleção Essência.
+- Coleção Clássica.
+- Coleção Promessa.
+- Coleção Infinity.
+
+Os nomes deverão ser editáveis pelo administrador.
+
+### 6.7 Personalização
+
+Crie uma seção convidando o cliente a montar sua própria aliança.
+
+Botão: “Crie sua aliança”.
+
+### 6.8 Conteúdo institucional
+
+Inclua áreas editáveis para:
+
+- História da empresa.
+- Diferenciais.
+- Qualidade dos materiais.
+- Processo de fabricação.
+- Atendimento.
+- Cuidados com as joias.
+- Garantia e certificação, quando efetivamente oferecidas.
+
+### 6.9 Depoimentos
+
+Crie um componente administrável para avaliações reais de clientes.
+
+Não invente depoimentos, avaliações, quantidade de vendas ou certificações.
+
+Quando não houver avaliações reais cadastradas, oculte a seção automaticamente.
+
+### 6.10 Perguntas frequentes
+
+Inclua perguntas sobre:
+
+- Ouro 18K.
+- Como descobrir o tamanho do aro.
+- Gravação de nomes.
+- Personalização.
+- Formas de pagamento.
+- Prazo de fabricação.
+- Entrega e retirada.
+- Ajustes de tamanho.
+
+As respostas comerciais deverão ser editáveis pelo proprietário.
+
+### 6.11 Rodapé
+
+Inclua:
+
+- Logotipo.
+- Informações institucionais.
+- Links rápidos.
+- Contato.
+- WhatsApp.
+- Instagram.
+- Horário de atendimento.
+- Política de privacidade.
+- Termos de uso.
+- Política de troca e devolução.
+- Direitos autorais.
+
+Não invente endereço, CNPJ, telefone ou redes sociais. Utilize campos configuráveis.
+
+---
+
+## 7. CATÁLOGO DE PRODUTOS
+
+Crie uma página de catálogo profissional.
+
+Implemente filtros por:
+
+- Categoria.
+- Coleção.
+- Tipo de ouro.
+- Cor do ouro.
+- Modelo.
+- Largura.
+- Espessura.
+- Acabamento.
+- Faixa de preço, quando disponível.
+- Presença de pedras.
+- Disponibilidade.
+- Destaques.
+
+Permita ordenação por:
+
+- Mais recentes.
+- Destaques.
+- Nome.
+- Menor preço.
+- Maior preço.
+
+Implemente pesquisa por nome, descrição, código e referência do produto.
+
+Adicione estados vazios e mensagens claras quando nenhum resultado for encontrado.
+
+Utilize URLs amigáveis para produtos e categorias.
+
+---
+
+## 8. PÁGINA INDIVIDUAL DO PRODUTO
+
+Cada produto deverá possuir uma página exclusiva.
+
+Inclua:
+
+- Galeria de fotografias.
+- Zoom nas imagens.
+- Miniaturas.
+- Vídeo demonstrativo opcional.
+- Nome do produto.
+- Código de referência.
+- Descrição completa.
+- Tipo e teor do ouro.
+- Cor.
+- Peso estimado ou informado.
+- Largura em milímetros.
+- Espessura.
+- Tipo de acabamento.
+- Perfil interno.
+- Tipo de pedra.
+- Disponibilidade.
+- Prazo estimado de fabricação.
+- Preço unitário ou do par, claramente identificado.
+- Campo de personalização.
+- Produtos relacionados.
+
+Permita ao administrador escolher entre três modos de preço:
+
+1. Preço fixo.
+2. Preço a partir de determinado valor.
+3. Sob consulta.
+
+Quando o produto estiver sob consulta, não exiba valores fictícios.
+
+Inclua botões:
+
+- Solicitar orçamento.
+- Adicionar à sacola.
+- Falar com especialista.
+- Personalizar aliança.
+- Compartilhar produto.
+
+Implemente compartilhamento por link e WhatsApp.
+
+---
+
+## 9. CONFIGURADOR DE ALIANÇAS PERSONALIZADAS
+
+Desenvolva um configurador interativo em etapas, com interface visual elegante e objetiva.
+
+### Etapa 1 — Material
+
+- Ouro amarelo.
+- Ouro branco.
+- Ouro rosé.
+- Combinações disponíveis.
+
+### Etapa 2 — Modelo
+
+- Tradicional.
+- Reta.
+- Anatômica.
+- Abaulada.
+- Trabalhada.
+- Personalizada.
+
+### Etapa 3 — Dimensões
+
+- Largura.
+- Espessura.
+- Tamanho do aro da primeira aliança.
+- Tamanho do aro da segunda aliança.
+- Unidade ou par.
+
+As opções deverão respeitar as variantes disponibilizadas pelo proprietário.
+
+### Etapa 4 — Acabamento
+
+- Polido.
+- Fosco.
+- Escovado.
+- Diamantado.
+- Misto.
+
+### Etapa 5 — Pedras
+
+- Sem pedras.
+- Zircônia.
+- Diamante.
+- Outras opções cadastradas.
+
+### Etapa 6 — Gravação
+
+Permita preencher:
+
+- Nome.
+- Data.
+- Frase.
+- Gravação da primeira aliança.
+- Gravação da segunda aliança.
+
+### Etapa 7 — Resumo
+
+Apresente um resumo completo das escolhas e permita enviar a configuração para orçamento.
+
+Utilize imagens cadastradas para representar as escolhas.
+
+Não apresente uma simulação visual como se fosse uma representação exata da joia quando não houver imagens correspondentes.
+
+Prepare o sistema para futura integração com visualização 3D e realidade aumentada.
+
+---
+
+## 10. GUIA DE MEDIDAS
+
+Crie uma página interativa explicando como descobrir o tamanho da aliança.
+
+Inclua:
+
+- Tabela de aros.
+- Orientação sobre circunferência e diâmetro.
+- Instruções ilustradas.
+- Recomendações de medição.
+- Aviso sobre possíveis diferenças de medida.
+- Orientação para confirmação profissional antes da fabricação.
+
+Não utilize a tela do celular como régua sem um sistema confiável de calibração.
+
+---
+
+## 11. SACOLA DE ORÇAMENTOS
+
+Na primeira versão, o objetivo principal é solicitar orçamentos, não obrigar o cliente a realizar uma compra imediata.
+
+Crie uma sacola que permita:
+
+- Adicionar produtos.
+- Alterar quantidades.
+- Remover produtos.
+- Revisar personalizações.
+- Adicionar observações.
+- Visualizar valores conhecidos.
+- Identificar itens sob consulta.
+- Salvar temporariamente a sacola no navegador.
+
+O formulário de orçamento deverá ser simples e rápido.
+
+Campos obrigatórios:
+
+- Nome do cliente.
+- Telefone ou WhatsApp.
+
+Campos opcionais:
+
+- E-mail.
+- Cidade.
+- Data prevista do casamento.
+- Observações.
+
+Valide os campos, apresente informações de privacidade e solicite apenas os dados necessários.
+
+Gere um identificador único de orçamento.
+
+Exemplo: RDA-2026-00001, garantindo ausência de colisões no contexto local.
+
+---
+
+## 12. INTEGRAÇÃO COM WHATSAPP
+
+Implemente integração através de links oficiais wa.me, com número configurável pelo administrador.
+
+Utilize mensagens dinâmicas contendo as informações escolhidas pelo cliente.
+
+Modelo:
+
+“Olá, equipe Rei das Alianças!
+
+Gostaria de solicitar um orçamento.
+
+Nome:
+Referência do orçamento:
+Produto:
+Código:
+Material:
+Modelo:
+Largura:
+Aro da primeira aliança:
+Aro da segunda aliança:
+Gravação:
+Quantidade:
+Observações:
+
+Aguardo informações sobre valores e condições.”
+
+Inclua:
+
+- Botão flutuante de WhatsApp.
+- Botão individual nos produtos.
+- Botão na sacola de orçamento.
+- Botão no configurador personalizado.
+- Mensagens diferentes conforme o contexto.
+
+Não informe que uma mensagem foi enviada automaticamente. O cliente deverá confirmar o envio no WhatsApp.
+
+Diferencie claramente orçamento preparado de orçamento efetivamente recebido pelo estabelecimento.
+
+---
+
+## 13. PAINEL ADMINISTRATIVO
+
+Crie uma área administrativa completa, acessível pela rota /admin.
+
+O painel deverá possuir identidade visual própria, elegante e funcional, com menu lateral recolhível.
+
+Crie uma navegação com os módulos:
+
+- Dashboard.
+- Produtos.
+- Categorias.
+- Coleções.
+- Personalizações.
+- Orçamentos.
+- Clientes.
+- Pedidos.
+- Estoque.
+- Mídias.
+- Banners.
+- Editor visual.
+- Financeiro.
+- Pagamentos.
+- Cupons.
+- Avaliações.
+- Relatórios.
+- Integrações.
+- Configurações.
+- Backup e restauração.
+
+Todos os módulos implementados devem possuir funcionalidades reais. Não crie botões sem ação.
+
+Funcionalidades futuras ainda indisponíveis deverão ser identificadas como não configuradas.
+
+---
+
+## 14. DASHBOARD ADMINISTRATIVO
+
+Desenvolva um dashboard moderno contendo indicadores calculados a partir dos dados existentes.
+
+Exiba:
+
+- Total de produtos cadastrados.
+- Produtos ativos.
+- Produtos inativos.
+- Solicitações de orçamento registradas localmente.
+- Orçamentos aprovados.
+- Pedidos cadastrados.
+- Pagamentos confirmados, quando disponíveis.
+- Produtos com estoque baixo.
+- Produtos mais solicitados.
+- Atividades recentes.
+
+Inclua gráficos e filtros por período.
+
+Não apresente números fictícios de faturamento, vendas ou clientes.
+
+Quando não houver dados, apresente zero e estados vazios profissionais.
+
+Diferencie informações locais de informações sincronizadas futuramente.
+
+---
+
+## 15. GERENCIAMENTO DE PRODUTOS
+
+Implemente CRUD completo:
+
+- Criar.
+- Consultar.
+- Editar.
+- Excluir.
+- Duplicar.
+- Ativar.
+- Desativar.
+- Arquivar.
+
+Cada produto deverá possuir:
+
+- Identificador único.
+- SKU ou código de referência.
+- Nome.
+- Slug.
+- Categoria.
+- Coleção.
+- Descrição resumida.
+- Descrição detalhada.
+- Preço.
+- Tipo de preço.
+- Preço promocional opcional.
+- Custo interno.
+- Material.
+- Teor do ouro.
+- Cor.
+- Peso.
+- Largura.
+- Espessura.
+- Acabamento.
+- Variantes.
+- Tamanhos disponíveis.
+- Estoque por variante.
+- Produção sob encomenda.
+- Fotos.
+- Vídeos.
+- Status.
+- Destaque.
+- Novidade.
+- Informações de SEO.
+- Data de criação.
+- Data de atualização.
+
+Permita selecionar vários produtos e realizar alterações em lote.
+
+Implemente importação e exportação de produtos em CSV e JSON, com validação de dados.
+
+Informações internas, como custo e margem de lucro, não deverão ser exibidas na vitrine.
+
+---
+
+## 16. GESTÃO DE PRECIFICAÇÃO DO OURO
+
+Crie um módulo específico para auxiliar o proprietário na formação de preços.
+
+Permita configurar:
+
+- Valor de referência do grama do ouro.
+- Teor do ouro.
+- Peso da peça.
+- Custo de fabricação.
+- Custo de acabamento.
+- Custo de pedras.
+- Custo de gravação.
+- Embalagem.
+- Taxas.
+- Margem de lucro.
+- Descontos autorizados.
+
+Diferencie margem sobre preço de venda de markup sobre custo.
+
+Apresente uma memória de cálculo transparente ao administrador.
+
+Se a cotação utilizada for de ouro puro, aplique corretamente o teor correspondente ao material e considere os custos adicionais definidos pelo proprietário.
+
+Permita escolher entre preço manual e preço calculado.
+
+Nenhuma alteração no valor do ouro deverá modificar automaticamente os preços públicos sem aprovação do administrador.
+
+Prepare uma futura integração com API de cotação do ouro.
+
+Na primeira versão, utilize valores inseridos manualmente, com identificação da data da atualização.
+
+---
+
+## 17. CENTRAL DE FOTOS E VÍDEOS
+
+Crie uma biblioteca de mídias completa.
+
+Permita:
+
+- Upload de imagens.
+- Upload de vídeos.
+- Importação por URL válida.
+- Pré-visualização.
+- Organização por pastas ou categorias.
+- Pesquisa por nome.
+- Renomear arquivos.
+- Excluir arquivos.
+- Substituir arquivos.
+- Selecionar imagem principal.
+- Reordenar galerias.
+- Recortar imagens.
+- Redimensionar imagens.
+- Ajustar enquadramento.
+- Comprimir imagens.
+- Ajustar brilho e contraste.
+- Cadastrar texto alternativo.
+- Definir imagem de capa dos vídeos.
+
+Utilize IndexedDB para armazenar arquivos binários.
+
+Utilize LocalStorage somente para metadados e referências quando apropriado.
+
+Implemente validação de formato e tamanho dos arquivos, gerenciamento de espaço e mensagens de erro para limites de armazenamento.
+
+Não grave vídeos grandes como Base64 no LocalStorage.
+
+Prepare uma integração opcional com inteligência artificial para criação de imagens e conteúdos publicitários, utilizando serviços oficiais quando configurados.
+
+Imagens geradas por inteligência artificial utilizadas em produtos devem ser identificadas como ilustrativas e não podem substituir a representação fiel da joia comercializada.
+
+---
+
+## 18. EDITOR VISUAL DO SITE
+
+Crie um sistema de gerenciamento de conteúdo para permitir que o proprietário altere a aparência da loja sem programação.
+
+Permita editar:
+
+- Logotipo.
+- Favicon.
+- Slogan.
+- Cores.
+- Tipografia.
+- Banners.
+- Textos.
+- Fotografias.
+- Vídeos.
+- Botões.
+- Links.
+- Categorias exibidas.
+- Coleções.
+- Produtos destacados.
+- Menus.
+- Rodapé.
+- Informações de contato.
+- Redes sociais.
+- Seções da página inicial.
+
+Implemente recursos para:
+
+- Reordenar seções.
+- Ocultar ou exibir seções.
+- Editar títulos e subtítulos.
+- Alterar fundos.
+- Visualizar versão desktop.
+- Visualizar versão tablet.
+- Visualizar versão mobile.
+- Salvar rascunho.
+- Publicar alterações localmente.
+- Restaurar configurações anteriores.
+
+As alterações deverão refletir imediatamente na vitrine aberta no mesmo contexto de armazenamento.
+
+Deixe explícito que a publicação local não sincroniza automaticamente alterações para os dispositivos de outros usuários.
+
+Crie uma opção de exportação de catálogo e conteúdo público, separada dos dados privados do administrador, para futura publicação compartilhada.
+
+---
+
+## 19. GESTÃO DE ORÇAMENTOS E CLIENTES
+
+Crie um CRM simplificado.
+
+Cada orçamento deverá possuir:
+
+- Identificador.
+- Dados do cliente.
+- Produtos solicitados.
+- Personalizações.
+- Valor negociado.
+- Desconto.
+- Observações.
+- Data de criação.
+- Data de validade.
+- Histórico de alterações.
+- Responsável.
+- Status.
+
+Status disponíveis:
+
+- Novo.
+- Em atendimento.
+- Aguardando informações.
+- Orçamento enviado.
+- Em negociação.
+- Aprovado.
+- Recusado.
+- Convertido em pedido.
+- Expirado.
+
+Permita:
+
+- Criar orçamentos manualmente.
+- Alterar valores.
+- Buscar clientes.
+- Adicionar anotações.
+- Registrar contatos.
+- Reenviar propostas.
+- Gerar proposta comercial imprimível em PDF.
+- Compartilhar pelo WhatsApp.
+- Converter orçamento em pedido.
+
+O PDF deverá conter logotipo, informações comerciais configuradas, produtos, especificações, valores, validade e condições.
+
+Não invente clientes ou orçamentos reais.
+
+Na versão local, permita importar manualmente solicitações recebidas por outros canais.
+
+---
+
+## 20. GERENCIAMENTO DE PEDIDOS E ESTOQUE
+
+Crie uma estrutura preparada para vendas.
+
+Status de pedidos:
+
+- Aguardando pagamento.
+- Pagamento em análise.
+- Pagamento aprovado.
+- Em produção.
+- Em acabamento.
+- Em preparação.
+- Enviado.
+- Disponível para retirada.
+- Entregue.
+- Cancelado.
+- Reembolsado.
+
+Diferencie produtos disponíveis em estoque de produtos fabricados sob encomenda.
+
+Implemente controle de estoque por variantes, movimentações manuais e alertas de estoque mínimo.
+
+Não permita estoque negativo sem uma regra explícita autorizada.
+
+Não crie pedidos de demonstração misturados aos pedidos reais.
+
+---
+
+## 21. INTEGRAÇÃO COM MERCADO PAGO
+
+Prepare uma camada de integração profissional com o Mercado Pago, priorizando o Checkout Pro.
+
+Crie três modos de funcionamento.
+
+### Modo 1 — Somente orçamento
+
+Modo padrão da primeira versão.
+
+- Não realizar cobranças.
+- Solicitar orçamento pelo WhatsApp.
+- Permitir negociação direta com o estabelecimento.
+- Permitir que o proprietário registre o valor aprovado.
+
+### Modo 2 — Link de pagamento
+
+Permitir que o proprietário cadastre manualmente um link de pagamento legítimo gerado no Mercado Pago.
+
+Associe o link ao orçamento ou pedido correspondente.
+
+Valide o protocolo HTTPS e os domínios oficiais permitidos.
+
+O sistema não deverá considerar o pagamento aprovado apenas porque o cliente abriu o link.
+
+### Modo 3 — Integração completa
+
+Prepare a arquitetura de backend para:
+
+- Mercado Pago Checkout Pro.
+- Pix.
+- Cartão de crédito.
+- Parcelamento conforme condições disponibilizadas.
+- Boleto, quando disponível.
+- Criação de preferências de pagamento.
+- Redirecionamento para checkout.
+- Recebimento de webhooks.
+- Consulta do status real.
+- Atualização de pedidos.
+- Tratamento de falhas.
+- Cancelamentos e reembolsos autorizados.
+
+Utilize a documentação oficial vigente do Mercado Pago.
+
+Implemente, quando o ambiente de servidor estiver habilitado:
+
+- POST /api/payments/create-preference
+- POST /api/payments/webhook
+- GET /api/payments/status/:id
+
+Utilize variáveis de ambiente para credenciais privadas.
+
+Nunca armazene Access Token, chaves privadas ou dados de cartão no LocalStorage ou no código frontend.
+
+Utilize validação de assinatura dos webhooks, controles de idempotência e verificação do pagamento diretamente na API.
+
+Valide valores e produtos no servidor usando uma fonte de dados confiável.
+
+Não confie nos preços enviados pelo navegador.
+
+Separe ambiente de testes e produção.
+
+Sem servidor seguro, banco de dados compartilhado e credenciais válidas, mantenha o pagamento automatizado desabilitado.
+
+Não simule pagamentos aprovados como se fossem transações reais.
+
+---
+
+## 22. INTELIGÊNCIA ARTIFICIAL
+
+Prepare um módulo opcional de inteligência artificial para o administrador, utilizando a Gemini API por meio de um servidor seguro quando configurado.
+
+Funcionalidades desejadas:
+
+- Gerar descrições comerciais de produtos.
+- Melhorar títulos.
+- Criar textos para campanhas.
+- Sugerir nomes de coleções.
+- Gerar legendas para Instagram.
+- Gerar mensagens de atendimento.
+- Sugerir palavras-chave de SEO.
+- Auxiliar na elaboração de propostas.
+- Gerar conceitos de imagens promocionais.
+- Sugerir melhorias na apresentação da vitrine.
+
+As sugestões deverão passar por aprovação humana antes da publicação.
+
+Não permita que a inteligência artificial invente especificações técnicas, composição do ouro, certificações, avaliações ou preços.
+
+Não envie dados pessoais de clientes para serviços externos sem tratamento apropriado e autorização aplicável.
+
+Na ausência de configuração da API, permita edição manual dos conteúdos.
+
+---
+
+## 23. CONFIGURAÇÕES E INTEGRAÇÕES
+
+Crie uma central de integrações contendo:
+
+- WhatsApp.
+- Mercado Pago.
+- Gemini API.
+- Instagram.
+- Google Analytics.
+- Google Tag Manager.
+- Meta Pixel.
+- Google Search Console.
+- Banco de dados futuro.
+- Armazenamento em nuvem.
+- Serviços de cálculo de frete.
+- Serviços de envio de e-mail.
+
+Apresente os status:
+
+- Não configurado.
+- Configurado.
+- Conexão verificada.
+- Erro de configuração.
+- Indisponível no modo local.
+
+Não apresente integrações como conectadas sem confirmação real.
+
+Permita configurar dados públicos da empresa:
+
+- Nome comercial.
+- Razão social.
+- CNPJ.
+- Telefone.
+- WhatsApp.
+- E-mail.
+- Endereço.
+- Horário.
+- Redes sociais.
+- Informações de garantia.
+- Políticas comerciais.
+
+Implemente consentimento para tecnologias de rastreamento não essenciais quando aplicável.
+
+---
+
+## 24. PERSISTÊNCIA DE DADOS LOCAIS
+
+Nesta primeira versão, utilize LocalStorage para:
+
+- Produtos.
+- Categorias.
+- Coleções.
+- Configurações.
+- Layout.
+- Banners.
+- Favoritos.
+- Sacola.
+- Orçamentos locais autorizados.
+- Pedidos registrados localmente.
+- Preferências do sistema.
+
+Utilize IndexedDB para mídias e arquivos maiores.
+
+Implemente:
+
+- Versionamento dos dados.
+- Migração entre versões.
+- Validação de estruturas.
+- Tratamento de dados corrompidos.
+- Backup.
+- Importação.
+- Exportação.
+- Restauração.
+- Confirmação antes de excluir registros.
+- Exportação de catálogo público sem informações internas.
+
+Utilize prefixo exclusivo nas chaves, como rda:v1:.
+
+Explique claramente que os dados locais pertencem ao navegador e à origem do site utilizados.
+
+Dados cadastrados em um computador não estarão automaticamente disponíveis em outro computador ou celular.
+
+A limpeza dos dados do navegador poderá apagar os registros.
+
+Permita exportação completa dos dados e mídias em um formato de backup restaurável.
+
+Minimize o armazenamento de dados pessoais e permita a exclusão dos registros.
+
+---
+
+## 25. AUTENTICAÇÃO E SEGURANÇA
+
+Crie uma tela de acesso administrativo para fins de demonstração local.
+
+Deixe explícito que a autenticação exclusivamente no navegador não representa uma proteção adequada para produção.
+
+Não utilize senhas fixas expostas no código como solução de segurança definitiva.
+
+Prepare a arquitetura para futura autenticação segura no servidor, com:
+
+- Login.
+- Recuperação de senha.
+- Sessões seguras.
+- Controle de permissões.
+- Proteção de rotas.
+- Autenticação multifator.
+- Registro de atividades.
+- Autorização de operações no backend.
+
+Perfis futuros:
+
+- Proprietário.
+- Administrador.
+- Vendedor.
+- Editor de conteúdo.
+
+Implemente validação de entradas, tratamento de erros e proteção contra conteúdo malicioso.
+
+Não armazene segredos, credenciais financeiras ou informações altamente sensíveis no navegador.
+
+A área administrativa de demonstração não deverá ser disponibilizada como área segura para uma operação comercial pública.
+
+Prepare o sistema considerando privacidade e LGPD, sem apresentar uma declaração automática de conformidade jurídica.
+
+---
+
+## 26. SEO E PERFORMANCE
+
+Implemente:
+
+- Títulos dinâmicos.
+- Meta descriptions.
+- Open Graph.
+- URLs amigáveis.
+- Estrutura semântica.
+- Dados estruturados para produtos quando as informações forem reais.
+- Sitemap para a versão publicada.
+- Robots.txt.
+- Textos alternativos nas imagens.
+- Lazy loading.
+- Code splitting.
+- Otimização de imagens.
+- Carregamento eficiente de fontes.
+- Cache apropriado para recursos públicos.
+
+Prepare a arquitetura para pré-renderização ou renderização no servidor, caso necessário para melhor indexação futura.
+
+Evite problemas de layout durante o carregamento.
+
+Não utilize dados estruturados de avaliações ou ofertas inexistentes.
+
+---
+
+## 27. RESPONSIVIDADE
+
+O projeto deverá funcionar corretamente em:
+
+- Celulares pequenos.
+- Smartphones modernos.
+- Tablets.
+- Notebooks.
+- Computadores desktop.
+- Monitores de alta resolução.
+
+Teste layouts nas larguras:
+
+- 360px.
+- 390px.
+- 768px.
+- 1024px.
+- 1440px.
+- 1920px.
+
+Garanta alinhamento visual preciso, margens consistentes e ausência de rolagem horizontal indevida.
+
+Crie menu mobile elegante e navegação por toque.
+
+Garanta acessibilidade por teclado, contraste adequado, indicação de foco e rótulos nos formulários.
+
+---
+
+## 28. ESTADOS E TRATAMENTO DE ERROS
+
+Todos os módulos deverão possuir:
+
+- Estado inicial.
+- Estado vazio.
+- Estado de carregamento quando aplicável.
+- Estado de sucesso.
+- Estado de erro.
+- Mensagens claras de validação.
+- Confirmação de ações destrutivas.
+- Notificações discretas.
+
+Não deixe páginas quebradas, links inexistentes ou botões decorativos sem funcionalidade.
+
+Trate erros de armazenamento, upload, arquivos incompatíveis, configuração ausente e falhas de integração.
+
+---
+
+## 29. DADOS INICIAIS
+
+Crie um catálogo demonstrativo inicial com aproximadamente 12 modelos de alianças para apresentação visual.
+
+Distribua os modelos entre estilos clássicos, modernos, tradicionais e personalizados.
+
+Utilize fotografias ilustrativas adequadas ou imagens de demonstração com uso permitido.
+
+Identifique claramente os produtos como demonstrativos até que sejam substituídos e aprovados pelo proprietário.
+
+Permita excluir todos os produtos demonstrativos em uma única operação.
+
+Não crie vendas, transações, avaliações, clientes ou orçamentos fictícios como registros reais.
+
+Não invente preços comerciais definitivos.
+
+---
+
+## 30. PLANEJAMENTO DE EVOLUÇÃO
+
+### Fase 1 — MVP local
+
+Implementar agora:
+
+- Vitrine completa.
+- Identidade visual.
+- Catálogo.
+- Configurador de alianças.
+- Favoritos.
+- Sacola de orçamento.
+- Atendimento pelo WhatsApp.
+- Painel administrativo.
+- Gestão de produtos.
+- Gestão de mídias.
+- Editor visual.
+- Gestão local de orçamentos.
+- Backup e restauração.
+- Persistência local.
+- Preparação das integrações.
+
+### Fase 2 — Plataforma conectada
+
+Preparar arquitetura para:
+
+- Banco de dados compartilhado.
+- Autenticação real.
+- Armazenamento em nuvem.
+- Sincronização entre dispositivos.
+- Recebimento centralizado de orçamentos.
+- CRM integrado.
+- Mercado Pago em ambiente de testes e posteriormente produção.
+
+### Fase 3 — Expansão comercial
+
+Preparar para:
+
+- Integração logística.
+- Emissão fiscal.
+- Automação de atendimento.
+- Área do cliente.
+- Rastreamento de pedidos.
+- Aplicativo mobile.
+- Visualização 3D.
+- Realidade aumentada.
+- Integração com sistemas ERP.
+- Inteligência artificial avançada.
+- Relatórios comerciais completos.
+
+Não declare funcionalidades futuras como concluídas.
+
+---
+
+## 31. CRITÉRIOS DE ACEITAÇÃO
+
+Antes de considerar a primeira versão concluída, verifique se:
+
+1. A página inicial está completa e visualmente profissional.
+2. O catálogo funciona corretamente.
+3. Os filtros e a pesquisa funcionam.
+4. O cliente consegue personalizar uma aliança.
+5. A sacola mantém os produtos após atualizar a página.
+6. O orçamento gera uma mensagem correta para o WhatsApp.
+7. O administrador consegue cadastrar, editar e excluir produtos.
+8. O administrador consegue alterar fotos, vídeos e banners.
+9. As alterações administrativas refletem na vitrine local.
+10. Os dados permanecem após recarregar a aplicação.
+11. O backup pode ser exportado e restaurado.
+12. A navegação funciona em celulares e computadores.
+13. Não existem erros relevantes no console.
+14. Não existem botões principais sem funcionamento.
+15. Informações financeiras privadas não são exibidas ao cliente.
+16. A integração financeira permanece segura e desabilitada quando não configurada.
+17. Os indicadores administrativos utilizam dados reais existentes.
+18. As animações não prejudicam a experiência.
+19. Não existem credenciais privadas expostas.
+20. O projeto compila corretamente.
+
+Execute testes de fluxos principais, testes de persistência, validação de formulários e testes das regras de precificação.
+
+---
+
+## 32. INSTRUÇÃO FINAL DE EXECUÇÃO
+
+Inicie imediatamente o desenvolvimento do projeto REI DAS ALIANÇAS.
+
+Primeiro, organize internamente o levantamento de requisitos, as entidades de dados, a arquitetura, os componentes e as rotas.
+
+Em seguida, implemente os arquivos e componentes necessários.
+
+Não entregue apenas uma explicação textual de como desenvolver.
+
+Priorize a qualidade visual e a execução funcional da primeira versão.
+
+Não utilize pseudocódigo para funcionalidades principais.
+
+Não utilize textos Lorem Ipsum.
+
+Não crie integrações falsas.
+
+Sempre que identificar um erro de compilação, dependência ou implementação, investigue e corrija.
+
+Caso o volume do projeto seja grande, implemente os módulos de maneira incremental, preservando os módulos que já estiverem funcionando.
+
+Crie um README contendo:
+
+- Arquitetura utilizada.
+- Instruções de execução.
+- Funcionalidades implementadas.
+- Limitações do modo local.
+- Instruções de acesso administrativo.
+- Instruções de backup.
+- Variáveis de ambiente necessárias.
+- Procedimento para integração futura com Mercado Pago.
+- Procedimento para migração ao banco de dados.
+- Lista de funcionalidades pendentes.
+
+Inclua um arquivo .env.example sem credenciais reais, quando aplicável.
+
+Entregue uma aplicação funcional, elegante, navegável, administrável, modular e preparada para evolução.
+
+O resultado deverá transmitir a sensação de uma verdadeira joalheria de luxo, com atenção especial à fotografia dos produtos, à experiência de navegação e à facilidade de solicitar um orçamento.
+
+**Nome definitivo do projeto: REI DAS ALIANÇAS.**
+
+**Versão inicial: MVP 1.0.**
+
+**Prioridade: qualidade visual, funcionalidade, organização, segurança e escalabilidade.**
+
+Comece a implementação agora.
