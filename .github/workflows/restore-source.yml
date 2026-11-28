@@ -1,0 +1,26 @@
+name: Restauracao pontual do codigo
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/restore-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restaurar arquivos e corrigir caracteres escapados
+        run: |
+ python -c "import subprocess; from pathlib import Path; p='config/seedData.ts'; original=subprocess.check_output(['git','show','1c72f5e27f6950171ebeb7c73c3a83e008b35732:'+p]).decode(); assert len(original)>30000 and 'INITIAL_SITE_CONFIG' in original; current=subprocess.check_output(['git','hash-object',p]).decode().strip(); assert current=='452e322c1f19c0947da0f83778a86df642652d6a'; Path(p).write_text(original.replace(chr(39)+'/src/assets/images/', 'import.meta.env.BASE_URL + '+chr(39)+'assets/images/'),encoding='utf-8')"
+ python -c "import subprocess; from pathlib import Path; p='App.tsx'; current=subprocess.check_output(['git','hash-object',p]).decode().strip(); assert current=='dcc80b8de24121d01a97f2427c62a33e34570500'; original=subprocess.check_output(['git','show','1c72f5e27f6950171ebeb7c73c3a83e008b35732:'+p]).decode(); assert original.count('BrowserRouter')==3; original=original.replace('BrowserRouter, Navigate','BrowserRouter, HashRouter, Navigate').replace('export function App()', 'const Router = import.meta.env.BASE_URL === '+chr(39)+'/'+chr(39)+' ? BrowserRouter : HashRouter;'+chr(10)+chr(10)+'export function App()').replace(chr(60)+'BrowserRouter'+chr(62),chr(60)+'Router'+chr(62)).replace(chr(60)+'/BrowserRouter'+chr(62),chr(60)+'/Router'+chr(62)); Path(p).write_text(original,encoding='utf-8')"
+ python -c "import subprocess,html; from pathlib import Path; files={'stores/useToastStore.ts':'8e2e854e62943eeb04ed2f1ccff2deb87e54a35e','stores/useCartStore.ts':'de6050888b72c2e22814cbad854f65891ab2f31e','stores/useCatalogStore.ts':'dc4e522e5c89bf9aa9d61ae2e3d58576a1b74db0'}; assert all(subprocess.check_output(['git','hash-object',p]).decode().strip()==sha for p,sha in files.items()); [Path(p).write_text(html.unescape(Path(p).read_text()),encoding='utf-8') for p in files]"
+          git diff --check
+          git add -- config/seedData.ts App.tsx stores/useToastStore.ts stores/useCartStore.ts stores/useCatalogStore.ts
+ git config user.name "github-actions[bot]"
+ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "fix: restaura catalogo original e corrige codigo escapado"
+          git push origin HEAD:main
