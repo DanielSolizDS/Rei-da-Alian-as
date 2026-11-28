@@ -77,7 +77,7 @@ async function startRings(){
  if(ringAttempted||ringLoading||ringScene||story.hidden||!enabled()||navigator.connection?.saveData)return;
  ringLoading=true;ringAttempted=true;
  try{
-  const mod=await import('./ring-scene.js?v=10');
+  const mod=await import('./ring-scene.js?v=11');
   if(story.hidden||!enabled()){ringAttempted=false;return}
   ringScene=mod.createScene(ringHost,{mobile:()=>mobile.matches,onLost:()=>{ringScene=null;visual.classList.remove('webgl-ready');syncFilm();request()}});
   visual.classList.add('webgl-ready');film.pause();$('#visual-note').textContent='Modelo 3D ilustrativo';request();
@@ -162,7 +162,7 @@ function route(){
  if(currentRoute===key)return;
  $$('.route-view').forEach(el=>{el.hidden=el.dataset.view!==view});
  if(view==='catalogo'){filter(selected);cards.filter(el=>!el.hidden).forEach(el=>el.classList.add('seen'))}
- $('.drawer-link,.desktop-nav a[href^="#"]').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+ $$('.drawer-link,.desktop-nav a[href^="#"]').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  currentRoute=key;
  document.title=pageNames[view]+' · Rei das Alianças';
  visible=view==='inicio';storyDirty=true;last=0;if(visible){startRings();ringScene?.resize()}syncFilm();

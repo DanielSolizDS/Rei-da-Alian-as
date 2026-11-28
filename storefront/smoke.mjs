@@ -16,3 +16,6 @@ assert.match(html,/id="menu-open"/);
 assert.equal((html.match(/data-view="/g)||[]).length,7);
 assert.match(js,/hashchange/);
 console.log('Estrutura da vitrine, catálogo, orçamento e controles validados.');
+
+// Single-element query helper must never be iterated as a collection.
+assert.ok(!/(?<!\$)\$\([^;\n]*?\)\.forEach/.test(js),'Single-element selector used as array');
