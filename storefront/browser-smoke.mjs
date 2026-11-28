@@ -1,0 +1,42 @@
+import { pathToFileURL } from 'node:url';
+import assert from 'node:assert/strict';
+const {chromium}=await import(pathToFileURL(process.env.RDA_PLAYWRIGHT).href);
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader']});
+try{
+ for(const [width,height] of [[360,800],[390,844],[768,1024],[1440,900],[1920,1080]]){
+  const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,isMobile:width<700,hasTouch:width<1000});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
+  await page.locator('#ring-host canvas').waitFor({timeout:15000});
+  await page.waitForFunction(()=>document.querySelector('.visual-sticky').classList.contains('webgl-ready'));
+  const before=await page.locator('.visual-sticky').evaluate(el=>el.style.getPropertyValue('--photo-x'));
+  await page.waitForTimeout(450);
+  const after=await page.locator('.visual-sticky').evaluate(el=>el.style.getPropertyValue('--photo-x'));
+  assert.notEqual(before,after,'idle animation '+width);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'horizontal overflow '+width);
+  const start=await page.locator('.story').evaluate(el=>Number(el.style.getPropertyValue('--story-progress')));
+  await page.evaluate(()=>window.scrollTo({top:350,behavior:'instant'}));
+  await page.waitForTimeout(250);
+  const next=await page.locator('.story').evaluate(el=>Number(el.style.getPropertyValue('--story-progress')));
+  assert.ok(next>start,'scroll motion '+width);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await page.waitForTimeout(200);
+  const reverse=await page.locator('.story').evaluate(el=>Number(el.style.getPropertyValue('--story-progress')));
+  assert.ok(reverse<next,'reverse scroll '+width);
+  await page.locator('.cat[data-filter="casamento"]').click();
+  assert.equal(await page.locator('.product:visible').count(),1);
+  await page.locator('.product:visible .customize-product').click();
+  assert.match(await page.locator('#quote-model').textContent(),/Anatômica/);
+  await page.locator('#studio-open').click();
+  assert.ok(await page.locator('#studio').isVisible());
+  await page.locator('#studio-close').click();
+  assert.deepEqual(errors,[],'JS errors '+width);
+  await page.close();
+ }
+ const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
+ assert.equal(await page.locator('#motion-toggle').isDisabled(),true);
+ assert.equal(await page.locator('#ring-host canvas').count(),0);
+ await page.close();
+ console.log('Smoke: 5 resoluções, WebGL, movimento automático, scroll reverso, catálogo, editor e movimento reduzido.');
+}finally{await browser.close()}
