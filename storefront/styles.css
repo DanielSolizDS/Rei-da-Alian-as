@@ -350,3 +350,6 @@ body.menu-open{overflow:hidden}
 }
 @media(max-width:680px){.product .info h3{min-height:3.4em}.product .model-note{min-height:4.7em}.story .material-choice img{aspect-ratio:4/3}.product .btn{line-height:1.3}}
 @media(prefers-reduced-motion:reduce){.story .photo-layer{transform:none!important}.story .motes,.story .gold-trace{display:none}}
+
+/* Falha de fonte externa não cria uma imagem artificial. */
+.photo-unavailable{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;padding:12px;background:#171719;color:#d5c4a6;font-size:12px;border:1px solid #ffffff16;border-radius:3px}.photo-unavailable+img[hidden]{display:none!important}

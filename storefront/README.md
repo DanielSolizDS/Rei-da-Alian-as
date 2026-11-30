@@ -22,3 +22,6 @@ A vitrine oferece exclusivamente alianças de moeda antiga e prata, com referên
 
 ## V14 — fotografias reais
 Sem imagens generativas, SVG de produtos ou WebGL no banner. Fotos de referência provenientes de Pexels (Merlin Lightpainting, Nataliya Vaitkevich, skywhspr) e Museums Victoria (aliança histórica de 1935, coleção Trevor Hancock e Mark Dale; fotógrafo Rodney Start, CC BY 4.0). Créditos e links no rodapé. A linha moeda antiga usa uma única foto histórica de referência, não o estoque da loja. O build baixa e verifica JPEGs localmente antes de publicar; navegação, orçamento e layout são preservados. Fotos oficiais do cliente ainda são necessárias para substituir referências e confirmar acabamentos.
+
+## V15 — tolerância a bloqueio da fonte fotográfica
+O download do Museums Victoria falhou com HTTP 403. A referência de moeda foi substituída pela fotografia de The Portable Antiquities Scheme / Philip Smither (CC BY 2.0) no Wikimedia Commons. Se esta fonte também estiver indisponível, a área mostra explicitamente 'Foto do modelo pendente', sem fabricar imagens ou substituir por ouro. As fotos restantes, navegação, orçamento e responsividade continuam sujeitos aos testes obrigatórios.

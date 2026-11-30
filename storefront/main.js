@@ -106,7 +106,7 @@ function applyConfig(){
  else $('.hero-copy h1').innerHTML='Alianças de moeda antiga e prata que <em>celebram a união.</em>';
  $('.hero-description').textContent=String(config.subtitle||defaults.subtitle).slice(0,280);
  $('.photo-layer img').src=safeImage(config.banner,defaults.banner);
- for(const el of cards){const id=el.dataset.category,data={...originals[id],...config.products[id]};$('h3',el).textContent=String(data.name||originals[id].name).slice(0,100);$('.label',el).textContent=String(data.collection||originals[id].collection).slice(0,60);$('img',el).src=safeImage(data.image,originals[id].image);$('a.btn',el).href='https://wa.me/5511952070845?text='+encodeURIComponent('Olá! Gostaria de um orçamento para '+$('h3',el).textContent+'.')}
+ for(const el of cards){const id=el.dataset.category,data={...originals[id],...config.products[id]};$('h3',el).textContent=String(data.name||originals[id].name).slice(0,100);$('.label',el).textContent=String(data.collection||originals[id].collection).slice(0,60);if(!$('img',el).hasAttribute('data-photo-pending'))$('img',el).src=safeImage(data.image,originals[id].image);$('a.btn',el).href='https://wa.me/5511952070845?text='+encodeURIComponent('Olá! Gostaria de um orçamento para '+$('h3',el).textContent+'.')}
  syncMotion();
 }
 function fillProduct(){const id=fields.product.value,d={...originals[id],...config.products[id]};fields.productName.value=d.name;fields.productCollection.value=d.collection;fields.productImage.value=d.image}

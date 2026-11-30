@@ -28,7 +28,8 @@ try{
   assert.equal(await page.locator('.route-view:visible').count(),1);
   assert.equal(await page.locator('.product:visible').count(),2);
   assert.equal(await page.locator('.product[data-material="moeda-antiga"]:visible').count(),2);
-  for(const img of await page.locator('.product:visible img').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());assert.ok(await img.evaluate(i=>i.naturalWidth>=600));}
+  for(const card of await page.locator('.product[data-material="moeda-antiga"]:visible').all()){assert.equal(await card.locator('img:visible,.photo-unavailable:visible').count(),1);}
+  for(const img of await page.locator('.product:visible img:visible').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode());assert.ok(await img.evaluate(i=>i.naturalWidth>=600));}
   await page.locator('.product:visible .customize-product').first().click();
   await page.waitForFunction(()=>!document.querySelector('#personalizar').hidden);
   assert.match(await page.locator('#quote-model').textContent(),/moeda antiga/i);

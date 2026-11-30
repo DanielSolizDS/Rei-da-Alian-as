@@ -34,16 +34,30 @@ jobs:
           mkdir -p preview-dist/assets/images
           curl --fail --location --retry 3 --retry-all-errors --max-time 60 --user-agent 'Mozilla/5.0' 'https://images.pexels.com/photos/11309267/pexels-photo-11309267.jpeg?auto=compress&cs=tinysrgb&w=2000' -o 'preview-dist/assets/images/rda-photo-hero.jpg'
           test -s 'preview-dist/assets/images/rda-photo-hero.jpg'
-          curl --fail --location --retry 3 --retry-all-errors --max-time 60 --user-agent 'Mozilla/5.0' 'https://collections.museumsvictoria.com.au/items/2593448/media/1737942/medium' -o 'preview-dist/assets/images/rda-photo-moeda.jpg'
-          test -s 'preview-dist/assets/images/rda-photo-moeda.jpg'
+          # A fotografia do museu retornou HTTP 403. Fonte alternativa com licença aberta.
+          if ! curl --fail --location --retry 1 --max-time 35 --user-agent 'ReiDasAliancas/1.0 (public website; Wikimedia photograph attribution)' 'https://upload.wikimedia.org/wikipedia/commons/b/b6/RING_%28FindID_1018477-1125134%29.jpg' -o 'preview-dist/assets/images/rda-photo-moeda.jpg'; then
+            rm -f preview-dist/assets/images/rda-photo-moeda.jpg
+            echo '::warning::Foto histórica indisponível. A vitrine exibirá a indicação de foto pendente, sem substituir por material incorreto.'
+          fi
           curl --fail --location --retry 3 --retry-all-errors --max-time 60 --user-agent 'Mozilla/5.0' 'https://images.pexels.com/photos/5069663/pexels-photo-5069663.jpeg?auto=compress&cs=tinysrgb&w=1000' -o 'preview-dist/assets/images/rda-photo-prata.jpg'
           test -s 'preview-dist/assets/images/rda-photo-prata.jpg'
           curl --fail --location --retry 3 --retry-all-errors --max-time 60 --user-agent 'Mozilla/5.0' 'https://images.pexels.com/photos/24768610/pexels-photo-24768610.jpeg?auto=compress&cs=tinysrgb&w=1000' -o 'preview-dist/assets/images/rda-photo-prata-detalhe.jpg'
           test -s 'preview-dist/assets/images/rda-photo-prata-detalhe.jpg'
           python - <<'PY'
           from pathlib import Path
-          for p in Path('preview-dist/assets/images').glob('rda-photo-*.jpg'):
-              assert p.read_bytes()[:2] == b'\xff\xd8', f'JPEG inválido: {p}'
+          root = Path('preview-dist')
+          for name in ('hero','prata','prata-detalhe'):
+              p = root / f'assets/images/rda-photo-{name}.jpg'
+              assert p.is_file() and p.read_bytes()[:2] == b'\xff\xd8', f'JPEG inválido: {p}'
+          coin = root / 'assets/images/rda-photo-moeda.jpg'
+          if not coin.is_file() or coin.read_bytes()[:2] != b'\xff\xd8':
+              import re
+              coin.unlink(missing_ok=True)
+              p = root / 'index.html'
+              text = p.read_text(encoding='utf-8')
+              # Explicit text, not a substitute image or unsupported material.
+              text = re.sub(r'<img\b[^>]*src="assets/images/rda-photo-moeda.jpg"[^>]*>', '<div class="photo-unavailable" role="img" aria-label="Fotografia do modelo pendente">Foto do modelo pendente</div><img hidden alt="" data-photo-pending="true">', text)
+              p.write_text(text, encoding='utf-8')
           PY
       - name: Testar desktop e mobile no Chromium
         run: |
