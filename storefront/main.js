@@ -1,13 +1,13 @@
 const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const story=$('.story'),visual=$('.visual-sticky'),film=$('#hero-film'),header=$('#site-header'),button=$('#motion-toggle'),trace=$('.gold-trace path'),caption=$('#story-word');
+const story=$('.story'),visual=$('.visual-sticky'),header=$('#site-header'),button=$('#motion-toggle'),trace=$('.gold-trace path'),caption=$('#story-word');
 let ringScene=null,ringAttempted=false,ringLoading=false;const ringHost=$('#ring-host');
 const mobile=matchMedia('(max-width:999px)'),fine=matchMedia('(pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const desktopPin={matches:false};
 const theme=$('#theme'),quote=$('#quote'),catalog=$('.catalog-scroll'),track=$('#product-track');
-const defaults={motion:'on',intensity:1,speed:1,gold:'#d4af37',title:'Alianças em Ouro 18K que celebram a união eterna.',subtitle:$('.hero-description').textContent,banner:$('.photo-layer img').getAttribute('src'),products:{}};
-const stored=store.get('rda-studio-v1',{});
+const defaults={motion:'on',intensity:1,speed:1,gold:'#c5a059',title:'Alianças de moeda antiga e prata que celebram a união.',subtitle:$('.hero-description').textContent,banner:$('.photo-layer img').getAttribute('src'),products:{}};
+const stored=store.get('rda-studio-materials-v2',{});
 let config={...defaults,...stored,products:stored?.products||{}};
 try{if(localStorage.getItem('rda-motion')==='off'&&!Object.hasOwn(stored,'motion'))config.motion='off'}catch{}
 const number=(v,min,max,d)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):d;
@@ -17,11 +17,11 @@ const cards=$$('.product');const originals=Object.fromEntries(cards.map(el=>[el.
 let light=false;try{light=localStorage.getItem('rda-preview-theme')==='light'}catch{}
 function setTheme(){document.body.classList.toggle('light',light);theme.textContent=light?'☾ Escuro':'☀ Claro';theme.setAttribute('aria-pressed',String(light))}
 setTheme();theme.addEventListener('click',()=>{light=!light;setTheme();try{localStorage.setItem('rda-preview-theme',light?'light':'dark')}catch{}});
-let selectedFilter='all',visible=true,catalogVisible=false,frame=0,last=0,lastDraw=0,time=0,x=0,y=0,tx=0,ty=0,progress=0,filmLoaded=false,filmFailed=false,headerHeight=0,traceLength=trace.getTotalLength(),storyDirty=true;
+let selectedFilter='all',visible=true,catalogVisible=false,frame=0,last=0,lastDraw=0,time=0,x=0,y=0,tx=0,ty=0,progress=0,headerHeight=0,traceLength=trace.getTotalLength(),storyDirty=true;
 trace.style.strokeDasharray=String(traceLength);
 const motes=[];for(let i=0;i<(mobile.matches?11:24);i++){const d=document.createElement('i');d.className='mote';d.style.left=(6+i*37%90)+'%';d.style.top=(9+i*23%78)+'%';$('.motes').append(d);motes.push(d)}
 const enabled=()=>config.motion!=='off'&&!reduced.matches;
-function measure(){if(!story.hidden){const art=$('.mobile-art');const sr=story.getBoundingClientRect(),ar=art.getBoundingClientRect();if(ar.height>0){story.style.setProperty('--art-top',Math.round(ar.top-sr.top-10)+'px');story.style.setProperty('--art-height',Math.round(ar.height+20)+'px')}}ringScene?.resize();headerHeight=header.offsetHeight||100;document.documentElement.style.setProperty('--header-h',headerHeight+'px');catalog.style.setProperty('--catalog-height',Math.ceil(track.getBoundingClientRect().height)+'px');syncFilm();storyDirty=true;request()}
+function measure(){if(!story.hidden){const art=$('.mobile-art');const sr=story.getBoundingClientRect(),ar=art.getBoundingClientRect();if(ar.height>0){story.style.setProperty('--art-top',Math.round(ar.top-sr.top-10)+'px');story.style.setProperty('--art-height',Math.round(ar.height+20)+'px')}}ringScene?.resize();headerHeight=header.offsetHeight||100;document.documentElement.style.setProperty('--header-h',headerHeight+'px');catalog.style.setProperty('--catalog-height',Math.ceil(track.getBoundingClientRect().height)+'px');storyDirty=true;request()}
 function request(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
 function catalogMotion(){
  if(!enabled()||!desktopPin.matches||selectedFilter!=='all'){track.style.removeProperty('--catalog-x');return}
@@ -51,58 +51,41 @@ function render(now){
   if(caption.textContent!==words)caption.textContent=words;
   motes.forEach((d,i)=>{d.hidden=!active;d.style.transform='translate3d('+(fx*(i%4+1)*8+mx*12)+'px,'+(fy*(i%5+1)*9-progress*30)+'px,0)';d.style.opacity=String(.28+(Math.sin(time*.9+i)+1)*.21)});
   if(ringScene&&active&&(now-lastDraw>=33||storyDirty)){lastDraw=now;ringScene.draw({x:mx,y:my,p:progress,time,intensity:strength});}
-  if(filmLoaded&&active&&!ringScene)film.playbackRate=number(config.speed,.7,1.3,1);
   storyDirty=false;
  }
  if(catalogVisible||!active)catalogMotion();
  if(active&&visible&&!story.hidden)request();
 }
-function syncFilm(){
- if(ringScene){film.pause();return}
- const allowed=!story.hidden&&enabled()&&(visible||story.getBoundingClientRect().top<innerHeight&&story.getBoundingClientRect().bottom>0)&&!document.hidden&&!navigator.connection?.saveData&&!filmFailed;
- if(!allowed){film.pause();return}
- if(!filmLoaded){
-  filmLoaded=true;film.muted=true;film.playsInline=true;
-  const webm=mobile.matches?film.dataset.mobileWebm:film.dataset.webm;
-  const mp4=mobile.matches?film.dataset.mobileSource:film.dataset.source;
-  const sources=film.canPlayType('video/webm; codecs="vp9"')?[[webm,'video/webm'],[mp4,'video/mp4']]:[[mp4,'video/mp4'],[webm,'video/webm']];
-  for(const [url,type] of sources){const source=document.createElement('source');source.src=url;source.type=type;film.append(source)}
-  film.load();
- }
- if(film.paused)film.play().catch(e=>{if(e.name!=='AbortError')console.warn('Reprodução automática:',e.name,e.message)});
-}
-film.addEventListener('playing',()=>{visual.classList.add('film-ready');$('#visual-note').textContent='Animação fotográfica ilustrativa';});
-film.addEventListener('error',()=>{filmFailed=true;visual.classList.remove('film-ready');$('#visual-note').textContent='Imagem ilustrativa';});
 async function startRings(){
  if(ringAttempted||ringLoading||ringScene||story.hidden||!enabled()||navigator.connection?.saveData)return;
  ringLoading=true;ringAttempted=true;
  try{
-  const mod=await import('./ring-scene.js?v=12');
+  const mod=await import('./ring-scene.js?v=13');
   if(story.hidden||!enabled()){ringAttempted=false;return}
-  ringScene=mod.createScene(ringHost,{mobile:()=>mobile.matches,onLost:()=>{ringScene?.dispose();ringScene=null;visual.classList.remove('webgl-ready');syncFilm();request()}});
-  visual.classList.add('webgl-ready');film.pause();$('#visual-note').textContent='Modelo 3D ilustrativo';request();
- }catch(e){console.warn('Alternativa fotográfica:',e.message);syncFilm()}finally{ringLoading=false}
+  ringScene=mod.createScene(ringHost,{mobile:()=>mobile.matches,onLost:()=>{ringScene?.dispose();ringScene=null;visual.classList.remove('webgl-ready');request()}});
+  visual.classList.add('webgl-ready');$('#visual-note').textContent='Moeda antiga e prata · 3D ilustrativo';request();
+ }catch(e){console.warn('Alternativa ilustrativa:',e.message);}finally{ringLoading=false}
 }
 function syncMotion(){
  document.documentElement.classList.toggle('motion-on',enabled());
  button.textContent=reduced.matches?'Movimento reduzido':enabled()?'Pausar efeitos':'Ativar efeitos';
  button.setAttribute('aria-pressed',String(!enabled()));
  button.disabled=reduced.matches;
- if(!enabled()&&ringScene){ringScene.dispose();ringScene=null;ringAttempted=false;visual.classList.remove('webgl-ready');$('#visual-note').textContent='Imagem ilustrativa'}
+ if(!enabled()&&ringScene){ringScene.dispose();ringScene=null;ringAttempted=false;visual.classList.remove('webgl-ready');$('#visual-note').textContent='Materiais ilustrativos'}
  if(enabled())startRings();
  if(!enabled()){tx=ty=x=y=0;$$('.product,.hero-copy .btn').forEach(e=>e.style.transform='')}
- syncFilm();
+ 
  measure();
 }
-button.addEventListener('click',()=>{config.motion=enabled()?'off':'on';store.set('rda-studio-v1',config);syncMotion()});
+button.addEventListener('click',()=>{config.motion=enabled()?'off':'on';store.set('rda-studio-materials-v2',config);syncMotion()});
 reduced.addEventListener('change',syncMotion);
 story.addEventListener('pointermove',e=>{if(!enabled()||!fine.matches)return;const r=visual.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()},{passive:true});
 story.addEventListener('pointerleave',()=>{tx=ty=0;request()},{passive:true});
 addEventListener('scroll',()=>{storyDirty=true;request()},{passive:true});
-addEventListener('resize',measure,{passive:true});document.addEventListener('visibilitychange',()=>{last=0;syncFilm();if(!document.hidden){storyDirty=true;request()}});
+addEventListener('resize',measure,{passive:true});document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden){storyDirty=true;request()}});
 if('ResizeObserver'in window)new ResizeObserver(()=>{measure()}).observe(header);
 if('IntersectionObserver'in window){
- const watch=new IntersectionObserver(e=>{visible=e[0].isIntersecting;syncFilm();if(visible){last=0;request()}});
+ const watch=new IntersectionObserver(e=>{visible=e[0].isIntersecting;if(visible){last=0;request()}});
  watch.observe(story);
  const cwatch=new IntersectionObserver(e=>{catalogVisible=e[0].isIntersecting;if(catalogVisible)request()});
  cwatch.observe(catalog);
@@ -114,26 +97,27 @@ if(fine.matches)$$('.product,.hero-copy .btn').forEach(el=>{
  el.addEventListener('pointerleave',()=>el.style.transform='');
 });
 function filter(value){
- selectedFilter=value;cards.forEach(el=>el.hidden=value!=='all'&&el.dataset.category!==value);
+ selectedFilter=value;cards.forEach(el=>el.hidden=value!=='all'&&el.dataset.category!==value&&el.dataset.material!==value);
  $$('.cat[data-filter],.filter-tab[data-filter]').forEach(c=>{const on=c.dataset.filter===value;c.classList.toggle('active',on);if(on)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});
  catalog.classList.toggle('filtered',value!=='all');track.scrollLeft=0;track.style.removeProperty('--catalog-x');measure();
 }
 // Filters are URL routes; route handler owns catalog state.
 function productName(id){return $('h3',cards.find(el=>el.dataset.category===id))?.textContent||''}
-$$('.customize-product').forEach(el=>el.addEventListener('click',()=>{const name=productName(el.dataset.product);quote.elements.referencia.value=name;$('#quote-model').hidden=false;$('#quote-model').textContent='Modelo selecionado: '+name;navigate('#personalizar')}));
+$$('.customize-product').forEach(el=>el.addEventListener('click',()=>{const product=cards.find(card=>card.dataset.category===el.dataset.product);const name=productName(el.dataset.product);quote.elements.material.value=product.dataset.materialName;quote.elements.modelo.value=product.dataset.model;quote.elements.referencia.value=name;$('#quote-model').hidden=false;$('#quote-model').textContent='Modelo selecionado: '+name;navigate('#personalizar')}));
 quote.addEventListener('submit',e=>{
  e.preventDefault();const d=new FormData(quote),phone=String(d.get('telefone')||'').replace(/\D/g,'');const name=String(d.get('nome')||'').trim();
  if(!name){quote.elements.nome.setCustomValidity('Informe seu nome.');quote.elements.nome.reportValidity();return}
  if(phone.length<10||phone.length>13){quote.elements.telefone.setCustomValidity('Informe um telefone com DDD.');quote.elements.telefone.reportValidity();return}
+ if(!['Moeda antiga','Prata','Quero orientação'].includes(String(d.get('material')))){quote.elements.material.setCustomValidity('Selecione um material disponível.');quote.elements.material.reportValidity();return}
  const lines=['Olá, Rei das Alianças! Gostaria de solicitar um orçamento.','Nome: '+name,'Telefone: '+d.get('telefone'),'Referência: '+(d.get('referencia')||'A definir'),'Material: '+d.get('material'),'Modelo: '+d.get('modelo'),'Aro 1: '+(d.get('aro1')||'A confirmar'),'Aro 2: '+(d.get('aro2')||'A confirmar'),'Acabamento: '+d.get('acabamento'),'Gravação: '+(d.get('gravacao')||'A definir')];
  location.href='https://wa.me/5511952070845?text='+encodeURIComponent(lines.join('\n'));
 });
-['nome','telefone'].forEach(k=>quote.elements[k].addEventListener('input',()=>quote.elements[k].setCustomValidity('')));
+['nome','telefone','material'].forEach(k=>quote.elements[k].addEventListener('input',()=>quote.elements[k].setCustomValidity('')));
 const studio=$('#studio'),form=$('#studio-form'),fields=form.elements;
 function applyConfig(){
  document.documentElement.style.setProperty('--gold',/^#[0-9a-f]{6}$/i.test(config.gold)?config.gold:defaults.gold);
  if(config.title!==defaults.title) $('.hero-copy h1').textContent=String(config.title||defaults.title).slice(0,140);
- else $('.hero-copy h1').innerHTML='Alianças em Ouro 18K que <em>celebram a união eterna.</em>';
+ else $('.hero-copy h1').innerHTML='Alianças de moeda antiga e prata que <em>celebram a união.</em>';
  $('.hero-description').textContent=String(config.subtitle||defaults.subtitle).slice(0,280);
  $('.photo-layer img').src=safeImage(config.banner,defaults.banner);
  for(const el of cards){const id=el.dataset.category,data={...originals[id],...config.products[id]};$('h3',el).textContent=String(data.name||originals[id].name).slice(0,100);$('.label',el).textContent=String(data.collection||originals[id].collection).slice(0,60);$('img',el).src=safeImage(data.image,originals[id].image);$('a.btn',el).href='https://wa.me/5511952070845?text='+encodeURIComponent('Olá! Gostaria de um orçamento para '+$('h3',el).textContent+'.')}
@@ -143,8 +127,8 @@ function fillProduct(){const id=fields.product.value,d={...originals[id],...conf
 function openStudio(){for(const k of ['motion','intensity','speed','gold','title','subtitle','banner'])fields[k].value=config[k];fields.product.replaceChildren(...Object.entries(originals).map(([k,v])=>new Option(v.name,k)));fillProduct();$('#studio-feedback').textContent='';studio.showModal()}
 fields.product.addEventListener('change',fillProduct);
 $('#studio-open').addEventListener('click',openStudio);$('#studio-close').addEventListener('click',()=>studio.close());
-form.addEventListener('submit',e=>{e.preventDefault();for(const k of ['motion','gold','title','subtitle','banner'])config[k]=fields[k].value;for(const k of ['intensity','speed'])config[k]=Number(fields[k].value);const id=fields.product.value;config.products[id]={name:fields.productName.value,collection:fields.productCollection.value,image:safeImage(fields.productImage.value,originals[id].image)};store.set('rda-studio-v1',config);applyConfig();$('#studio-feedback').textContent='Configuração salva apenas neste navegador.'});
-$('#studio-reset').addEventListener('click',()=>{config={...defaults,products:{}};store.set('rda-studio-v1',config);applyConfig();studio.close()});
+form.addEventListener('submit',e=>{e.preventDefault();for(const k of ['motion','gold','title','subtitle','banner'])config[k]=fields[k].value;for(const k of ['intensity','speed'])config[k]=Number(fields[k].value);const id=fields.product.value;config.products[id]={name:fields.productName.value,collection:fields.productCollection.value,image:safeImage(fields.productImage.value,originals[id].image)};store.set('rda-studio-materials-v2',config);applyConfig();$('#studio-feedback').textContent='Configuração salva apenas neste navegador.'});
+$('#studio-reset').addEventListener('click',()=>{config={...defaults,products:{}};store.set('rda-studio-materials-v2',config);applyConfig();studio.close()});
 const drawer=$('#site-menu'),menuOpen=$('#menu-open'),menuClose=$('#menu-close');
 function openMenu(){if(drawer.open)return;drawer.showModal();document.body.classList.add('menu-open');menuOpen.setAttribute('aria-expanded','true');menuClose.focus()}
 function closeMenu(){if(drawer.open)drawer.close()}
@@ -152,7 +136,7 @@ menuOpen.addEventListener('click',openMenu);menuClose.addEventListener('click',c
 drawer.addEventListener('click',e=>{if(e.target===drawer){const r=drawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeMenu()}});
 drawer.addEventListener('close',()=>{document.body.classList.remove('menu-open');menuOpen.setAttribute('aria-expanded','false');menuOpen.focus({preventScroll:true})});
 const pageNames={inicio:'Início',catalogo:'Catálogo',colecoes:'Coleções',personalizar:'Personalizar',medidas:'Guia de medidas',sobre:'Sobre nós',atendimento:'Atendimento'};
-const filters=new Set(['all','casamento','noivado','moderno','textura']);
+const filters=new Set(['all','casamento','noivado','moderno','textura','moeda-antiga','prata']);
 let currentRoute='';
 function route(){
  const hash=location.hash.slice(1)||'inicio',parts=hash.split('/');
@@ -165,7 +149,7 @@ function route(){
  $$('.drawer-link,.desktop-nav a[href^="#"]').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  currentRoute=key;
  document.title=pageNames[view]+' · Rei das Alianças';
- visible=view==='inicio';storyDirty=true;last=0;if(visible){startRings();ringScene?.resize()}syncFilm();
+ visible=view==='inicio';storyDirty=true;last=0;if(visible){startRings();ringScene?.resize()}
  window.scrollTo({top:0,behavior:'instant'});measure();request();
 }
 function navigate(hash){if(location.hash!==hash)history.pushState(null,'',hash);route()}

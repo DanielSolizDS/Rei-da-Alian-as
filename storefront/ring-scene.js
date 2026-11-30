@@ -13,18 +13,19 @@ export function createScene(host,{onLost=()=>{},mobile=()=>false}={}){
  const generator=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment();
  const env=generator.fromScene(room,.04,.1,100,{size:128});scene.environment=env.texture;
  room.dispose();generator.dispose();
- const material=new THREE.MeshPhysicalMaterial({color:0xdcb45f,metalness:1,roughness:.23,clearcoat:.12,clearcoatRoughness:.25,envMapIntensity:1.25});
+ const coinMaterial=new THREE.MeshPhysicalMaterial({color:0xc7a05f,metalness:1,roughness:.29,clearcoat:.10,clearcoatRoughness:.30,envMapIntensity:1.25});
+ const silverMaterial=new THREE.MeshPhysicalMaterial({color:0xc9ced5,metalness:1,roughness:.22,clearcoat:.12,clearcoatRoughness:.24,envMapIntensity:1.25});
  const points=[],sign=Math.sign,pow=Math.pow;
  for(let i=0;i<=48;i++){
   const t=-Math.PI/2+i*Math.PI*2/48,c=Math.cos(t),s=Math.sin(t);
   points.push(new THREE.Vector2(.85+.14*sign(c)*pow(Math.abs(c),.60),.18*sign(s)*pow(Math.abs(s),.60)));
  }
  const geometry=new THREE.LatheGeometry(points,mobile()||software?80:128);
- const a=new THREE.Mesh(geometry,material),b=new THREE.Mesh(geometry,material);
+ const a=new THREE.Mesh(geometry,coinMaterial),b=new THREE.Mesh(geometry,silverMaterial);
  scene.add(a,b);
  const key=new THREE.DirectionalLight(0xfff1dc,1.3);key.position.set(3,5,5);scene.add(key);
  const fill=new THREE.DirectionalLight(0xffffff,.65);fill.position.set(-4,1,3);scene.add(fill);
- const rim=new THREE.DirectionalLight(0xffc477,1.1);rim.position.set(0,-3,-4);scene.add(rim);
+ const rim=new THREE.DirectionalLight(0xe3e6ef,.9);rim.position.set(0,-3,-4);scene.add(rim);
  let lost=false,disposed=false,aspect=1,oldW=0,oldH=0,oldRatio=0,frames=0,lastFrameTime=0,slowFrames=0;
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;onLost()},{once:true});
  function resize(){
@@ -52,6 +53,6 @@ export function createScene(host,{onLost=()=>{},mobile=()=>false}={}){
   camera.position.set(m?0:-.12,0,fit-arc*.32*intensity);
   camera.lookAt(0,0,0);renderer.render(scene,camera);host.dataset.frames=String(++frames);
  }
- function dispose(){if(disposed)return;disposed=true;geometry.dispose();material.dispose();env.dispose();renderer.dispose();host.replaceChildren();delete host.dataset.frames}
+ function dispose(){if(disposed)return;disposed=true;geometry.dispose();coinMaterial.dispose();silverMaterial.dispose();env.dispose();renderer.dispose();host.replaceChildren();delete host.dataset.frames}
  resize();draw({});return {draw,resize,dispose};
 }

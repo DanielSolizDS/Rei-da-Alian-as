@@ -16,3 +16,6 @@ O fundo usa a fotografia ilustrativa de duas alianças já presente no repositó
 
 ## Signature V10
 Visual inspirado nas referências fornecidas: duas alianças tridimensionais, fotografia de apoio, título à esquerda, produto à direita, seis categorias e navegação horizontal em desktop. Menu lateral permanece disponível. Cena 3D é ilustrativa e tem fallback fotográfico; preços não confirmados continuam sob consulta.
+
+## V13 — revisão comercial solicitada pelo cliente
+A vitrine oferece exclusivamente alianças de moeda antiga e prata, com referências ilustrativas (SVG e 3D, sem afirmar composição, teor, estoque, preço ou fotografia real). As imagens antigas e configurações de demonstração foram preservadas no histórico, mas não integram o build atual. A marca tipográfica é provisória até receber o logotipo oficial. Foram mantidos o catálogo, navegação, personalização, WhatsApp e editor local. O novo armazenamento local evita que textos comerciais antigos retornem no banner. O teste verifica filtros e seleção de material no formulário.
