@@ -22,17 +22,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: oven-sh/setup-bun@v2
-      - run: bun install --frozen-lockfile
       - name: Build da vitrine
         run: |
           mkdir -p preview-dist/assets/images
           cp storefront/index.html storefront/styles.css storefront/main.js preview-dist/
-          cp assets/images/rda-*.svg preview-dist/assets/images/
-          bun build storefront/ring-scene.js --target browser --outfile preview-dist/ring-scene.js
           node --check preview-dist/main.js
-          node --check preview-dist/ring-scene.js
           node storefront/smoke.mjs
+      - name: Preparar fotografias licenciadas
+        run: |
+          set -euo pipefail
+          mkdir -p preview-dist/assets/images
+          curl --fail --location --retry 3 --retry-all-errors --max-time 60 --user-agent 'Mozilla/5.0' 'https://images.pexels.com/photos/11309267/pexels-photo-11309267.jpeg?auto=compress&cs=tinysrgb&w=2000' -o 'preview-dist/assets/images/rda-photo-hero.jpg'
+          test -s 'preview-dist/assets/images/rda-photo-hero.jpg'
+          curl --fail --location --retry 3 --retry-all-errors --max-time 60 --user-agent 'Mozilla/5.0' 'https://collections.museumsvictoria.com.au/items/2593448/media/1737942/medium' -o 'preview-dist/assets/images/rda-photo-moeda.jpg'
+          test -s 'preview-dist/assets/images/rda-photo-moeda.jpg'
+          curl --fail --location --retry 3 --retry-all-errors --max-time 60 --user-agent 'Mozilla/5.0' 'https://images.pexels.com/photos/5069663/pexels-photo-5069663.jpeg?auto=compress&cs=tinysrgb&w=1000' -o 'preview-dist/assets/images/rda-photo-prata.jpg'
+          test -s 'preview-dist/assets/images/rda-photo-prata.jpg'
+          curl --fail --location --retry 3 --retry-all-errors --max-time 60 --user-agent 'Mozilla/5.0' 'https://images.pexels.com/photos/24768610/pexels-photo-24768610.jpeg?auto=compress&cs=tinysrgb&w=1000' -o 'preview-dist/assets/images/rda-photo-prata-detalhe.jpg'
+          test -s 'preview-dist/assets/images/rda-photo-prata-detalhe.jpg'
+          python - <<'PY'
+          from pathlib import Path
+          for p in Path('preview-dist/assets/images').glob('rda-photo-*.jpg'):
+              assert p.read_bytes()[:2] == b'\xff\xd8', f'JPEG inválido: {p}'
+          PY
       - name: Testar desktop e mobile no Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/rda-browser" --no-audit --no-fund playwright@1.56.1

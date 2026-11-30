@@ -2,12 +2,11 @@ const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>Array.from(el.querySelectorAll(s));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const story=$('.story'),visual=$('.visual-sticky'),header=$('#site-header'),button=$('#motion-toggle'),trace=$('.gold-trace path'),caption=$('#story-word');
-let ringScene=null,ringAttempted=false,ringLoading=false;const ringHost=$('#ring-host');
 const mobile=matchMedia('(max-width:999px)'),fine=matchMedia('(pointer:fine)'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const desktopPin={matches:false};
 const theme=$('#theme'),quote=$('#quote'),catalog=$('.catalog-scroll'),track=$('#product-track');
 const defaults={motion:'on',intensity:1,speed:1,gold:'#c5a059',title:'Alianças de moeda antiga e prata que celebram a união.',subtitle:$('.hero-description').textContent,banner:$('.photo-layer img').getAttribute('src'),products:{}};
-const stored=store.get('rda-studio-materials-v2',{});
+const stored=store.get('rda-studio-photos-v3',{});
 let config={...defaults,...stored,products:stored?.products||{}};
 try{if(localStorage.getItem('rda-motion')==='off'&&!Object.hasOwn(stored,'motion'))config.motion='off'}catch{}
 const number=(v,min,max,d)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):d;
@@ -21,7 +20,7 @@ let selectedFilter='all',visible=true,catalogVisible=false,frame=0,last=0,lastDr
 trace.style.strokeDasharray=String(traceLength);
 const motes=[];for(let i=0;i<(mobile.matches?11:24);i++){const d=document.createElement('i');d.className='mote';d.style.left=(6+i*37%90)+'%';d.style.top=(9+i*23%78)+'%';$('.motes').append(d);motes.push(d)}
 const enabled=()=>config.motion!=='off'&&!reduced.matches;
-function measure(){if(!story.hidden){const art=$('.mobile-art');const sr=story.getBoundingClientRect(),ar=art.getBoundingClientRect();if(ar.height>0){story.style.setProperty('--art-top',Math.round(ar.top-sr.top-10)+'px');story.style.setProperty('--art-height',Math.round(ar.height+20)+'px')}}ringScene?.resize();headerHeight=header.offsetHeight||100;document.documentElement.style.setProperty('--header-h',headerHeight+'px');catalog.style.setProperty('--catalog-height',Math.ceil(track.getBoundingClientRect().height)+'px');storyDirty=true;request()}
+function measure(){if(!story.hidden){const art=$('.mobile-art');const sr=story.getBoundingClientRect(),ar=art.getBoundingClientRect();if(ar.height>0){story.style.setProperty('--art-top',Math.round(ar.top-sr.top-10)+'px');story.style.setProperty('--art-height',Math.round(ar.height+20)+'px')}}headerHeight=header.offsetHeight||100;document.documentElement.style.setProperty('--header-h',headerHeight+'px');catalog.style.setProperty('--catalog-height',Math.ceil(track.getBoundingClientRect().height)+'px');storyDirty=true;request()}
 function request(){if(!frame&&!document.hidden)frame=requestAnimationFrame(render)}
 function catalogMotion(){
  if(!enabled()||!desktopPin.matches||selectedFilter!=='all'){track.style.removeProperty('--catalog-x');return}
@@ -50,34 +49,21 @@ function render(now){
   const words=progress<.33?'Dois caminhos, uma história.':progress<.67?'Cada detalhe tem significado.':'Juntos, para sempre.';
   if(caption.textContent!==words)caption.textContent=words;
   motes.forEach((d,i)=>{d.hidden=!active;d.style.transform='translate3d('+(fx*(i%4+1)*8+mx*12)+'px,'+(fy*(i%5+1)*9-progress*30)+'px,0)';d.style.opacity=String(.28+(Math.sin(time*.9+i)+1)*.21)});
-  if(ringScene&&active&&(now-lastDraw>=33||storyDirty)){lastDraw=now;ringScene.draw({x:mx,y:my,p:progress,time,intensity:strength});}
   storyDirty=false;
  }
  if(catalogVisible||!active)catalogMotion();
  if(active&&visible&&!story.hidden)request();
-}
-async function startRings(){
- if(ringAttempted||ringLoading||ringScene||story.hidden||!enabled()||navigator.connection?.saveData)return;
- ringLoading=true;ringAttempted=true;
- try{
-  const mod=await import('./ring-scene.js?v=13');
-  if(story.hidden||!enabled()){ringAttempted=false;return}
-  ringScene=mod.createScene(ringHost,{mobile:()=>mobile.matches,onLost:()=>{ringScene?.dispose();ringScene=null;visual.classList.remove('webgl-ready');request()}});
-  visual.classList.add('webgl-ready');$('#visual-note').textContent='Moeda antiga e prata · 3D ilustrativo';request();
- }catch(e){console.warn('Alternativa ilustrativa:',e.message);}finally{ringLoading=false}
 }
 function syncMotion(){
  document.documentElement.classList.toggle('motion-on',enabled());
  button.textContent=reduced.matches?'Movimento reduzido':enabled()?'Pausar efeitos':'Ativar efeitos';
  button.setAttribute('aria-pressed',String(!enabled()));
  button.disabled=reduced.matches;
- if(!enabled()&&ringScene){ringScene.dispose();ringScene=null;ringAttempted=false;visual.classList.remove('webgl-ready');$('#visual-note').textContent='Materiais ilustrativos'}
- if(enabled())startRings();
  if(!enabled()){tx=ty=x=y=0;$$('.product,.hero-copy .btn').forEach(e=>e.style.transform='')}
  
  measure();
 }
-button.addEventListener('click',()=>{config.motion=enabled()?'off':'on';store.set('rda-studio-materials-v2',config);syncMotion()});
+button.addEventListener('click',()=>{config.motion=enabled()?'off':'on';store.set('rda-studio-photos-v3',config);syncMotion()});
 reduced.addEventListener('change',syncMotion);
 story.addEventListener('pointermove',e=>{if(!enabled()||!fine.matches)return;const r=visual.getBoundingClientRect();tx=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ty=clamp((e.clientY-r.top)/r.height*2-1,-1,1);request()},{passive:true});
 story.addEventListener('pointerleave',()=>{tx=ty=0;request()},{passive:true});
@@ -127,8 +113,8 @@ function fillProduct(){const id=fields.product.value,d={...originals[id],...conf
 function openStudio(){for(const k of ['motion','intensity','speed','gold','title','subtitle','banner'])fields[k].value=config[k];fields.product.replaceChildren(...Object.entries(originals).map(([k,v])=>new Option(v.name,k)));fillProduct();$('#studio-feedback').textContent='';studio.showModal()}
 fields.product.addEventListener('change',fillProduct);
 $('#studio-open').addEventListener('click',openStudio);$('#studio-close').addEventListener('click',()=>studio.close());
-form.addEventListener('submit',e=>{e.preventDefault();for(const k of ['motion','gold','title','subtitle','banner'])config[k]=fields[k].value;for(const k of ['intensity','speed'])config[k]=Number(fields[k].value);const id=fields.product.value;config.products[id]={name:fields.productName.value,collection:fields.productCollection.value,image:safeImage(fields.productImage.value,originals[id].image)};store.set('rda-studio-materials-v2',config);applyConfig();$('#studio-feedback').textContent='Configuração salva apenas neste navegador.'});
-$('#studio-reset').addEventListener('click',()=>{config={...defaults,products:{}};store.set('rda-studio-materials-v2',config);applyConfig();studio.close()});
+form.addEventListener('submit',e=>{e.preventDefault();for(const k of ['motion','gold','title','subtitle','banner'])config[k]=fields[k].value;for(const k of ['intensity','speed'])config[k]=Number(fields[k].value);const id=fields.product.value;config.products[id]={name:fields.productName.value,collection:fields.productCollection.value,image:safeImage(fields.productImage.value,originals[id].image)};store.set('rda-studio-photos-v3',config);applyConfig();$('#studio-feedback').textContent='Configuração salva apenas neste navegador.'});
+$('#studio-reset').addEventListener('click',()=>{config={...defaults,products:{}};store.set('rda-studio-photos-v3',config);applyConfig();studio.close()});
 const drawer=$('#site-menu'),menuOpen=$('#menu-open'),menuClose=$('#menu-close');
 function openMenu(){if(drawer.open)return;drawer.showModal();document.body.classList.add('menu-open');menuOpen.setAttribute('aria-expanded','true');menuClose.focus()}
 function closeMenu(){if(drawer.open)drawer.close()}
@@ -149,7 +135,7 @@ function route(){
  $$('.drawer-link,.desktop-nav a[href^="#"]').forEach(el=>{if(el.getAttribute('href')==='#'+key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  currentRoute=key;
  document.title=pageNames[view]+' · Rei das Alianças';
- visible=view==='inicio';storyDirty=true;last=0;if(visible){startRings();ringScene?.resize()}
+ visible=view==='inicio';storyDirty=true;last=0;
  window.scrollTo({top:0,behavior:'instant'});measure();request();
 }
 function navigate(hash){if(location.hash!==hash)history.pushState(null,'',hash);route()}

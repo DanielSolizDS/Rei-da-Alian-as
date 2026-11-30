@@ -19,3 +19,6 @@ Visual inspirado nas referências fornecidas: duas alianças tridimensionais, fo
 
 ## V13 — revisão comercial solicitada pelo cliente
 A vitrine oferece exclusivamente alianças de moeda antiga e prata, com referências ilustrativas (SVG e 3D, sem afirmar composição, teor, estoque, preço ou fotografia real). As imagens antigas e configurações de demonstração foram preservadas no histórico, mas não integram o build atual. A marca tipográfica é provisória até receber o logotipo oficial. Foram mantidos o catálogo, navegação, personalização, WhatsApp e editor local. O novo armazenamento local evita que textos comerciais antigos retornem no banner. O teste verifica filtros e seleção de material no formulário.
+
+## V14 — fotografias reais
+Sem imagens generativas, SVG de produtos ou WebGL no banner. Fotos de referência provenientes de Pexels (Merlin Lightpainting, Nataliya Vaitkevich, skywhspr) e Museums Victoria (aliança histórica de 1935, coleção Trevor Hancock e Mark Dale; fotógrafo Rodney Start, CC BY 4.0). Créditos e links no rodapé. A linha moeda antiga usa uma única foto histórica de referência, não o estoque da loja. O build baixa e verifica JPEGs localmente antes de publicar; navegação, orçamento e layout são preservados. Fotos oficiais do cliente ainda são necessárias para substituir referências e confirmar acabamentos.
